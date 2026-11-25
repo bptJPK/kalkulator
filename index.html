@@ -4,22 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kalkulator Pentauliahan Pusat Bertauliah JPK</title>
-  
+  <script src="https://cdn.tailwindcss.com"></script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
-  
+
   <style>
     :root {
       --primary: #1e3a8a;
       --primary-dark: #0f172a;
       --primary-light: #3b82f6;
-      --navy-deep: #0a192f;
-      --navy-surface: #172a45;
-      --accent-blue: #0284c7;
       --accent-teal: #0d9488;
-      --bg-slate: #f8fafc;
-      --border-color: #cbd5e1;
       --text-main: #0f172a;
       --text-muted: #64748b;
     }
@@ -55,11 +51,7 @@
       gap: 16px;
     }
 
-    .brand-title-area {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+    .brand-title-area { display: flex; align-items: center; gap: 14px; }
 
     .brand-icon-box {
       width: 48px; height: 48px;
@@ -85,7 +77,6 @@
       box-shadow: 0 1px 2px rgba(0,0,0,0.04);
     }
 
-    /* BADGE AUDIT KETIDAKSEIMBANGAN */
     #auditBadge {
       display: none;
       padding: 6px 14px; border-radius: 9999px;
@@ -117,14 +108,11 @@
       50% { transform: scale(1.4); opacity: 0.6; }
     }
 
-    .control-card {
-      padding: 22px 28px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
-    }
+    .control-card { padding: 22px 28px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
 
     .control-grid-top {
       display: grid; grid-template-columns: 160px 1fr 240px 220px; gap: 16px; align-items: stretch;
     }
-
     @media (max-width: 1200px) { .control-grid-top { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 768px) { .control-grid-top { grid-template-columns: 1fr; } }
 
@@ -152,9 +140,7 @@
       border-radius: 8px; padding: 6px 10px;
     }
 
-    .control-grid-bottom {
-      display: grid; grid-template-columns: 3fr 1fr; gap: 16px; margin-top: 14px;
-    }
+    .control-grid-bottom { display: grid; grid-template-columns: 3fr 1fr; gap: 16px; margin-top: 14px; }
     @media (max-width: 900px) { .control-grid-bottom { grid-template-columns: 1fr; } }
 
     .toggle-container { display: flex; align-items: center; justify-content: space-between; height: 100%; }
@@ -173,7 +159,7 @@
 
     .tabs-header-bar {
       display: flex; gap: 6px; padding: 12px 20px 0; background: #f1f5f9;
-      border-bottom: 2px solid #e2e8f0; overflow-x: hidden; width: 100%; box-sizing: border-box;
+      border-bottom: 2px solid #e2e8f0; overflow-x: hidden; width: 100%;
     }
 
     .tab-nav-btn {
@@ -203,8 +189,8 @@
     .bg-row-cyan { background-color: #cffafe; }
     .bg-row-muted { background-color: #f1f5f9; }
 
-    .matrix-col-wa { width: 320px !important; min-width: 320px !important; max-width: 320px !important; text-align: left !important; box-sizing: border-box; }
-    .matrix-col-jam { width: 68px !important; min-width: 68px !important; max-width: 68px !important; text-align: center !important; box-sizing: border-box; }
+    .matrix-col-wa { width: 320px !important; min-width: 320px !important; max-width: 320px !important; text-align: left !important; }
+    .matrix-col-jam { width: 68px !important; min-width: 68px !important; max-width: 68px !important; text-align: center !important; }
     .matrix-th-session { background: #0f172a; color: #ffffff; width: 64px; min-width: 64px; max-width: 64px; font-size: 0.72rem; font-weight: 800; padding: 6px 2px !important; }
     .matrix-stepper-cell { padding: 3px 2px !important; vertical-align: middle; width: 64px; min-width: 64px; max-width: 64px; }
 
@@ -217,17 +203,92 @@
     .step-display-val { min-width: 20px; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 800; text-align: center; color: #94a3b8; }
     .stepper-widget.has-value .step-display-val { color: #ffffff; }
 
-    .table-jsu-compact { width: 100% !important; border-collapse: collapse; font-size: 0.74rem; }
+    /* Compact JSU Table & Stepper */
+    .table-jsu-compact { width: 100% !important; border-collapse: collapse; font-size: 0.73rem; }
     .table-jsu-compact th { padding: 4px 2px !important; }
-    .table-jsu-compact td { padding: 4px 1px !important; vertical-align: middle; }
+    .table-jsu-compact td { padding: 4px 2px !important; vertical-align: middle; }
     .jsu-stepper-widget { display: inline-flex; align-items: center; justify-content: center; gap: 1px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 5px; padding: 1px; }
     .jsu-stepper-widget.has-value { background: #172554; border-color: #1e3a8a; }
     .btn-step-jsu { width: 14px; height: 19px; border-radius: 3px; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; font-size: 0.68rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; user-select: none; }
     .btn-step-jsu:hover:not(:disabled) { background: #2563eb; color: #ffffff; border-color: #2563eb; }
     .btn-step-jsu:disabled { opacity: 0.3; cursor: not-allowed; background: #e2e8f0 !important; color: #94a3b8 !important; border-color: #cbd5e1 !important; }
     .jsu-stepper-widget.has-value .btn-step-jsu:not(:disabled) { background: #1e40af; border-color: #3b82f6; color: #ffffff; }
-    .step-display-jsu { min-width: 14px; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 800; text-align: center; color: #94a3b8; }
+    .step-display-jsu { min-width: 15px; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 800; text-align: center; color: #94a3b8; }
     .jsu-stepper-widget.has-value .step-display-jsu { color: #ffffff; }
+
+    .jsu-bil-badge { display: block; font-size: 0.62rem; font-weight: 800; margin-top: 2px; line-height: 1.1; }
+
+    .jsu-std-fixed { table-layout: fixed !important; width: 100% !important; }
+    .jsu-std-fixed th, .jsu-std-fixed td { overflow-wrap: break-word; word-wrap: break-word; }
+
+    .credit-sum-ok { background: #dcfce7 !important; color: #166534 !important; }
+    .credit-sum-warn { background: #fee2e2 !important; color: #991b1b !important; }
+    .credit-sum-sub { display: block; font-size: 0.66rem; font-weight: 800; margin-top: 2px; line-height: 1.15; }
+
+    /* Tactile Pressed / Unpressed Matrix Toggle Buttons */
+    .btn-matrix-toggle {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      box-shadow: 0 2px 0 #cbd5e1, 0 1px 2px rgba(0,0,0,0.05);
+      user-select: none;
+    }
+    .btn-matrix-toggle:hover { background: #f8fafc; border-color: #94a3b8; }
+    .btn-matrix-toggle.active-teori {
+      background: #1e3a8a; border-color: #172554; color: #ffffff;
+      transform: translateY(1px); box-shadow: inset 0 2px 5px rgba(0,0,0,0.32);
+    }
+    .btn-matrix-toggle.active-amali {
+      background: #0f766e; border-color: #115e59; color: #ffffff;
+      transform: translateY(1px); box-shadow: inset 0 2px 5px rgba(0,0,0,0.32);
+    }
+
+    /* JSU Standard vs Individu x2 Mode Switch */
+    .jsu-mode-pill {
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .jsu-mode-pill.active-std {
+      background: #14532d;
+      border-color: #14532d;
+      color: #ffffff;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.25);
+    }
+    .jsu-mode-pill.active-ind {
+      background: #1e3a8a;
+      border-color: #1e3a8a;
+      color: #ffffff;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.25);
+    }
+
+    /* Micro Session Split / Merge Buttons */
+    .btn-session-micro {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 1px 6px; border-radius: 9999px;
+      font-size: 0.65rem; font-weight: 800; border: 1px solid transparent;
+      cursor: pointer; vertical-align: middle; margin-left: 4px;
+      transition: all 0.15s ease; line-height: 1.3;
+    }
+    .btn-session-split { background: #fff7ed; color: #c2410c; border-color: #fdba74; }
+    .btn-session-split:hover { background: #ffedd5; border-color: #fb923c; }
+    .btn-session-merge { background: #f0fdf4; color: #15803d; border-color: #86efac; }
+    .btn-session-merge:hover { background: #dcfce7; border-color: #4ade80; }
 
     .btn-action-light { background: #ffffff; border: 1px solid #cbd5e1; color: #1e293b; padding: 6px 14px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
     .btn-action-light:hover { background: #f8fafc; border-color: #94a3b8; }
@@ -244,7 +305,7 @@
     .tab2-info-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; }
 
     .cu-accordion-card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; margin-bottom: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
-    .cu-accordion-header { padding: 12px 16px; background: #f8fafc; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 0.84rem; color: #1e3a8a; user-select: none; border-bottom: 1px solid transparent; transition: background 0.2s; }
+    .cu-accordion-header { padding: 12px 16px; background: #f8fafc; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 0.84rem; color: #1e3a8a; user-select: none; border-bottom: 1px solid transparent; transition: background 0.2s; gap: 8px; flex-wrap: wrap; }
     .cu-accordion-header:hover { background: #f1f5f9; }
     .cu-accordion-header.active { border-bottom-color: #cbd5e1; background: #eff6ff; }
     .cu-accordion-body { display: none; padding: 14px; background: #ffffff; }
@@ -263,21 +324,18 @@
     .btn-circle-toggle:hover { background: #2563eb; color: white; border-color: #2563eb; }
     .wa-subrow { display: none; }
     .wa-subrow.active { display: table-row; }
-    
+
     .subj-select { font-size: 0.75rem; font-weight: 800; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #0f172a; cursor: pointer; outline: none; transition: all 0.15s; }
     .subj-select.is-selected { background: #1e3a8a; color: #ffffff; border-color: #1e3a8a; box-shadow: 0 1px 3px rgba(30, 58, 138, 0.3); }
-    
+
     .print-only-banner, .print-section-header, .print-page-footer, #printAuditNotice { display: none; }
 
-    /* ========================================= */
-    /* CETAKAN COMBINE TAB (SEMUA 4 MUKA SURAT)  */
-    /* ========================================= */
     @media print {
       @page { size: A4 portrait; margin: 10mm; }
       body { padding: 0 !important; background: white !important; color: black !important; font-size: 8pt !important; }
-      .no-print, .top-header, .control-card, .tabs-header-bar, .tab2-info-bar, 
+      .no-print, .top-header, .control-card, .tabs-header-bar, .tab2-info-bar,
       .credit-alert-box, .btn-circle-toggle, #sectionTeoriMapping, #sectionAmaliMapping,
-      .btn-action-light, .btn-step, .btn-step-jsu, .slider-compact { display: none !important; }
+      .btn-action-light, .btn-matrix-toggle, .btn-session-micro, .btn-step, .btn-step-jsu, .slider-compact { display: none !important; }
       .app-container { border: none !important; box-shadow: none !important; max-width: 100% !important; width: 100% !important; }
       .tab-content-panel { display: block !important; opacity: 1 !important; padding: 0 !important; margin-bottom: 20px !important; }
       #tab1Content { page-break-after: always !important; }
@@ -323,13 +381,13 @@
         <div class="brand-icon-box">📊</div>
         <div>
           <h1 class="app-title">Kalkulator Pentauliahan Pusat Bertauliah JPK</h1>
-          <p class="app-subtitle">Semakan struktur kurikulum, penjajaran jam latihan, pemetaan sesi & JSU</p>
+          <p class="app-subtitle">Semakan struktur kurikulum, penjajaran jam latihan, pemetaan sesi &amp; JSU</p>
         </div>
       </div>
       <div class="header-actions">
-        <button class="btn-action-light" onclick="openPbModal()">🏛️ Maklumat PB</button>
+        <button type="button" class="btn-action-light" onclick="openPbModal()">🏛️ Maklumat PB</button>
         <div id="auditBadge" onclick="openAuditModal()">🟢 Semua Seimbang</div>
-        <button class="btn-action-primary" onclick="triggerPrintWithSetup()">🖨️ Cetak / PDF</button>
+        <button type="button" class="btn-action-primary" onclick="triggerPrintWithSetup()">🖨️ Cetak / PDF</button>
         <div class="session-badge">
           <span class="pulse-dot"></span>
           <span>Sesi Temp: <span id="sessionTimerText">02:59:59</span></span>
@@ -340,7 +398,7 @@
     <div class="control-card">
       <div class="control-grid-top">
         <div class="panel-box">
-          <label class="panel-label">🗳 Mod Pentauliahan</label>
+          <label class="panel-label" for="modPentauliahan">🗳 Mod Pentauliahan</label>
           <select id="modPentauliahan" class="custom-select highlight-select" onchange="onModPentauliahanChange()">
             <option value="ADI" selected>ADI</option>
             <option value="SLaPB">SLaPB</option>
@@ -348,16 +406,16 @@
         </div>
 
         <div class="panel-box">
-          <label class="panel-label">📑 Kod Program (Taip & Pilih)</label>
-          <input type="text" id="kodProgram" list="programListDatalist" value="" 
-                 class="custom-input" oninput="onProgramInput()" disabled placeholder="⏳ Menyediakan data latihan...">
+          <label class="panel-label" for="kodProgram">📑 Kod Program (Taip &amp; Pilih)</label>
+          <input type="text" id="kodProgram" list="programListDatalist" value=""
+                 class="custom-input" oninput="onProgramInput()" onchange="onProgramCodeSelect()" disabled placeholder="⏳ Menyediakan data latihan...">
           <datalist id="programListDatalist"></datalist>
         </div>
 
         <div class="panel-box" id="panelPelaksanaanLatihan">
           <label class="panel-label">🕒 Pelaksanaan Latihan (%)</label>
           <div id="pelaksanaanAutoDisplay" class="custom-select highlight-select" style="display:flex; align-items:center; cursor:default;">
-            30% (PL) & 70% (SY)
+            30% (PL) &amp; 70% (SY)
           </div>
           <input type="hidden" id="pelaksanaanHidden" value="30-70">
         </div>
@@ -365,7 +423,7 @@
         <div class="panel-box">
           <div class="toggle-container">
             <div>
-              <label class="panel-label" style="margin-bottom:2px;">📅 Mod PnP (Jadual 6b)</label>
+              <label class="panel-label" for="toggleKendiri50" style="margin-bottom:2px;">📅 Mod PnP (Jadual 6b)</label>
               <div id="pnpToggleLabel" style="font-size:0.75rem; font-weight:700; color:#1e40af;">Standard (Pilihan 1)</div>
             </div>
             <label class="switch-ui">
@@ -391,10 +449,10 @@
 
     <!-- TABS NAV -->
     <div class="tabs-header-bar no-print">
-      <button class="tab-nav-btn active" id="btnTab1" onclick="switchMainTab('tab1Content')">📖 1. STRUKTUR KURIKULUM</button>
-      <button class="tab-nav-btn" id="btnTab2" onclick="switchMainTab('tab2Content')">🕒 2. PENJAJARAN JAM</button>
-      <button class="tab-nav-btn" id="btnTab3" onclick="switchMainTab('tab3Content')">🧩 3. PELAN MENGAJAR</button>
-      <button class="tab-nav-btn" id="btnTab4" onclick="switchMainTab('tab4Content')">📋 4. JSU</button>
+      <button type="button" class="tab-nav-btn active" id="btnTab1" onclick="switchMainTab('tab1Content')">📖 1. STRUKTUR KURIKULUM</button>
+      <button type="button" class="tab-nav-btn" id="btnTab2" onclick="switchMainTab('tab2Content')">🕒 2. PENJAJARAN JAM</button>
+      <button type="button" class="tab-nav-btn" id="btnTab3" onclick="switchMainTab('tab3Content')">🧩 3. PELAN MENGAJAR</button>
+      <button type="button" class="tab-nav-btn" id="btnTab4" onclick="switchMainTab('tab4Content')">📋 4. JSU</button>
     </div>
 
     <!-- TAB 1: STRUKTUR KURIKULUM -->
@@ -427,7 +485,7 @@
             </tr>
             <tr>
               <td style="text-align:left; padding-left:28px; font-weight:600;">
-                <a href="https://drive.google.com/drive/folders/1PCdV3Aq68LaYwVx2sydubed1nMs-70LL" target="_blank" style="color:#1d4ed8; text-decoration:underline; font-weight:700;">
+                <a href="https://drive.google.com/drive/folders/1PCdV3Aq68LaYwVx2sydubed1nMs-70LL" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8; text-decoration:underline; font-weight:700;">
                   2.1) CORE ABILITIES, CA ↗
                 </a>
               </td>
@@ -448,7 +506,7 @@
                     <option value="v">v. Mata Pelajaran Umum</option>
                     <option value="vi">vi. Modul Syarikat</option>
                   </select>
-                  
+
                   <div id="tvetRatioToggleWrapper" style="display:none; align-items:center; gap:4px;" class="no-print">
                     <label class="switch-ui" style="width:36px; height:18px;">
                       <input type="checkbox" id="toggleTvetRatio" onchange="onTvetRatioToggle()">
@@ -496,7 +554,7 @@
         <div class="range-indicator-text">
           📌 Julat PnP Dibenarkan: Bersemuka: <strong id="lblJulatSemuka" style="color:#1d4ed8;">80 - 95%</strong> | Kendiri: <strong id="lblJulatKendiri" style="color:#d97706;">0 - 17%</strong> | Penilaian: <strong id="lblJulatPenilaian" style="color:#0f766e;">3 - 20%</strong>
         </div>
-        <button class="btn-action-light" onclick="resetAllCalculations()">🔄 Reset Nilai</button>
+        <button type="button" class="btn-action-light" onclick="resetAllCalculations()">🔄 Reset Nilai</button>
       </div>
 
       <div id="creditAlertNotice" class="credit-alert-box"></div>
@@ -506,7 +564,7 @@
           <thead>
             <tr>
               <th colspan="3" class="th-navy-main">1. MODUL TERAS NOSS (CU TERAS SAHAJA)</th>
-              <th colspan="3" style="background:#f472b6; color:#0f172a; font-weight:800; font-size:0.75rem;">ASAL & DIJAJAR</th>
+              <th colspan="3" style="background:#f472b6; color:#0f172a; font-weight:800; font-size:0.75rem;">ASAL &amp; DIJAJAR</th>
               <th colspan="6" style="background:#10b981; color:#ffffff; font-weight:800; font-size:0.75rem;">BAHARU (DIJAJAR + PELARASAN)</th>
             </tr>
             <tr>
@@ -528,8 +586,8 @@
           <tfoot>
             <tr style="background:#e0e7ff; font-weight:800; color:#1e1b4b;">
               <td colspan="3" style="text-align:right; padding-right:12px;">JUMLAH:</td>
-              <td id="sumAsal">0</td><td id="sumDijajar">0</td><td id="sumKredit">0</td>
-              <td id="sumPelarasan" class="no-print">0</td><td id="sumKreditBaharu">0</td>
+              <td id="sumAsal">0</td><td id="sumDijajar">0</td><td id="sumKredit" style="font-size:0.86rem;">0.0</td>
+              <td id="sumPelarasan" class="no-print">0</td><td id="sumKreditBaharu" style="font-size:0.86rem;">0.0</td>
               <td id="sumBersemuka" style="background:#dbeafe; color:#1e3a8a;">0</td>
               <td id="sumKendiri" style="background:#fef3c7; color:#b45309;">0</td>
               <td id="sumPenilaian" style="background:#d1fae5; color:#065f46;">0</td>
@@ -542,28 +600,35 @@
 
     <!-- TAB 3: PELAN MENGAJAR -->
     <div id="tab3Content" class="tab-content-panel">
-      <div class="print-section-header">PERKARA 3: JADUAL PENYATUAN TAJUK PELAN MENGAJAR TEORI (KP) & AMALI (KK)</div>
+      <div class="print-section-header">PERKARA 3: JADUAL PENYATUAN TAJUK PELAN MENGAJAR TEORI (KP) &amp; AMALI (KK)</div>
       <div class="tab2-info-bar no-print" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
         <div id="bannerPanduanSesi" class="range-indicator-text">
           💡 <strong>Panduan Sesi:</strong> Teori dihadkan maksimum <strong id="lblJamSesiTeori" style="color:#1d4ed8;">8</strong> Jam / sesi, Amali dihadkan <strong id="lblJamBlokAmali" style="color:#0d9488;">40</strong> Jam / blok. Had agihan dikunci agar tidak melebihi jam WA.
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <div style="display:flex; align-items:center; gap:6px; background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:4px 8px;">
-            <label style="font-size:0.75rem; font-weight:800; color:#334155;">⏱️ Jam / Hari:</label>
+            <label for="selJamHari" style="font-size:0.75rem; font-weight:800; color:#334155;">⏱️ Jam / Hari:</label>
             <select id="selJamHari" class="custom-select highlight-select" style="width:auto; padding:2px 8px; font-size:0.75rem;" onchange="onSessionConfigChange()">
               <option value="4">4 Jam</option><option value="5">5 Jam</option><option value="6">6 Jam</option><option value="7">7 Jam</option><option value="8" selected>8 Jam</option>
             </select>
           </div>
           <div style="display:flex; align-items:center; gap:6px; background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:4px 8px;">
-            <label style="font-size:0.75rem; font-weight:800; color:#334155;">📅 Hari / Minggu:</label>
+            <label for="selHariMinggu" style="font-size:0.75rem; font-weight:800; color:#334155;">📅 Hari / Minggu:</label>
             <select id="selHariMinggu" class="custom-select highlight-select" style="width:auto; padding:2px 8px; font-size:0.75rem;" onchange="onSessionConfigChange()">
               <option value="3">3 Hari</option><option value="4">4 Hari</option><option value="5" selected>5 Hari</option><option value="6">6 Hari</option>
             </select>
           </div>
-          <div style="display:flex; gap:6px;">
-            <button class="btn-action-light" onclick="toggleMatrixView('teori')">👁️ Matriks Teori</button>
-            <button class="btn-action-light" onclick="toggleMatrixView('amali')">👁️ Matriks Amali</button>
-            <button class="btn-action-light" onclick="resetTab3Distribution()">⚡ Auto-Agih Semula</button>
+          <div style="display:flex; align-items:center; gap:6px; background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:4px 8px;">
+            <label for="selModGabungSesi" style="font-size:0.75rem; font-weight:800; color:#334155;">🔀 Mod Sesi:</label>
+            <select id="selModGabungSesi" class="custom-select highlight-select" style="width:auto; padding:2px 8px; font-size:0.75rem;" onchange="onSessionCombineModeChange()">
+              <option value="auto" selected>Auto-Gabung (Default)</option>
+              <option value="asing">Asing Setiap WA</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btnToggleMatriksTeori" class="btn-matrix-toggle" onclick="toggleMatrixView('teori')">👁️ Matriks Teori</button>
+            <button type="button" id="btnToggleMatriksAmali" class="btn-matrix-toggle" onclick="toggleMatrixView('amali')">👁️ Matriks Amali</button>
+            <button type="button" class="btn-action-light" onclick="resetTab3Distribution()">⚡ Auto-Agih Semula</button>
           </div>
         </div>
       </div>
@@ -597,57 +662,61 @@
 
     <!-- TAB 4: JSU -->
     <div id="tab4Content" class="tab-content-panel">
-      <div class="print-section-header">PERKARA 4: JADUAL SPESIFIKASI UJIAN (JSU) PENILAIAN OBJEKTIF & SUBJEKTIF</div>
+      <div class="print-section-header">PERKARA 4: JADUAL SPESIFIKASI UJIAN (JSU) PENILAIAN OBJEKTIF &amp; SUBJEKTIF</div>
       <div class="tab2-info-bar no-print">
-        <div class="range-indicator-text">📋 <strong>Piawai Jadual 12 & 14 JPK:</strong> Pengiraan soalan, aras kesukaran, dan domain keterampilan dikawal automatik. Paparan padat bebas skrol mendatar dengan kunci kuota.</div>
-        <button class="btn-action-light" onclick="toggleAllJsuAccordions()">📂 Buka / Tutup Semua JSU</button>
+        <div class="range-indicator-text">
+          📋 <strong>Piawai Jadual 12 &amp; 14 JPK:</strong> Auto-imbang R (50%), S (30%), T (20%) dengan toleransi ±1 per WA. Keterampilan lalai menyalin R/S/T dengan butang +/-, kunci kuota, dan indikator padanan pada sel Bil. Soalan.
+        </div>
+        <button type="button" class="btn-action-light" onclick="toggleAllJsuAccordions()">📂 Buka / Tutup Semua JSU</button>
       </div>
       <div id="jsuAccordionsContainer"></div>
     </div>
-    
+
     <div id="printAuditNotice"></div>
     <div class="print-page-footer">Dokumen ini dijana secara automatik oleh Kalkulator Pentauliahan Pusat Bertauliah JPK | Mematuhi Piawai JPK / NOSS</div>
   </div>
 
+  <!-- PB MODAL -->
   <div class="modal-backdrop" id="pbModal">
     <div class="modal-box">
       <div class="modal-header">
         <span>🏛️ Tetapan Maklumat PB (Header / Footer Cetakan)</span>
-        <button style="border:none; background:none; font-size:1.2rem; cursor:pointer;" onclick="closePbModal()">&times;</button>
+        <button type="button" style="border:none; background:none; font-size:1.2rem; cursor:pointer;" onclick="closePbModal()">&times;</button>
       </div>
       <div class="modal-body">
         <div style="margin-bottom:14px;">
-          <label style="display:block; font-size:0.75rem; font-weight:800; margin-bottom:4px; color:#334155;">NAMA PUSAT BERTAULIAH (PB):</label>
+          <label for="inputModalPbName" style="display:block; font-size:0.75rem; font-weight:800; margin-bottom:4px; color:#334155;">NAMA PUSAT BERTAULIAH (PB):</label>
           <input type="text" id="inputModalPbName" class="custom-input" style="border:1px solid #cbd5e1; border-radius:8px; padding:8px 12px; background:#f8fafc;">
         </div>
         <div>
-          <label style="display:block; font-size:0.75rem; font-weight:800; margin-bottom:4px; color:#334155;">ALAMAT RINGKAS / BANDAR:</label>
+          <label for="inputModalPbAddress" style="display:block; font-size:0.75rem; font-weight:800; margin-bottom:4px; color:#334155;">ALAMAT RINGKAS / BANDAR:</label>
           <input type="text" id="inputModalPbAddress" class="custom-input" style="border:1px solid #cbd5e1; border-radius:8px; padding:8px 12px; background:#f8fafc;">
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn-action-light" onclick="closePbModal()">Tutup</button>
-        <button class="btn-action-primary" onclick="savePbInfo()">Simpan Maklumat</button>
+        <button type="button" class="btn-action-light" onclick="closePbModal()">Tutup</button>
+        <button type="button" class="btn-action-primary" onclick="savePbInfo()">Simpan Maklumat</button>
       </div>
     </div>
   </div>
 
+  <!-- AUDIT MODAL -->
   <div class="modal-backdrop" id="auditModal">
     <div class="modal-box" style="max-width: 650px;">
       <div class="modal-header" style="background:#fef2f2; border-bottom-color:#fecaca;">
         <span style="color:#b91c1c;">⚠️ LOG AUDIT KETIDAKSEIMBANGAN SISTEM</span>
-        <button style="border:none; background:none; font-size:1.2rem; cursor:pointer; color:#b91c1c;" onclick="closeAuditModal()">&times;</button>
+        <button type="button" style="border:none; background:none; font-size:1.2rem; cursor:pointer; color:#b91c1c;" onclick="closeAuditModal()">&times;</button>
       </div>
-      <div class="modal-body" id="auditModalBody" style="background:#fff;">
-      </div>
+      <div class="modal-body" id="auditModalBody" style="background:#fff;"></div>
       <div class="modal-footer">
-        <button class="btn-action-light" onclick="closeAuditModal()">Tutup</button>
+        <button type="button" class="btn-action-light" onclick="closeAuditModal()">Tutup</button>
       </div>
     </div>
   </div>
 
   <script>
     const APP_CONFIG = { adiSyncAllCuSliders: true, adiAllowKendiri50: false, slapbAllowKendiri50: true };
+
     const matrixTahap = {
       "Tahap 1": { teras: 13, ca: 1, tvet: 1, pi: 0, li: 0, pa: 0, total: 15 },
       "Tahap 2": { teras: 13, ca: 1, tvet: 1, pi: 0, li: 0, pa: 0, total: 15 },
@@ -658,6 +727,7 @@
       "Bermula Tahap 3": { teras: 46, ca: 4, tvet: 4, pi: 0, li: 6, pa: 0, total: 60 },
       "Bermula Tahap 4": { teras: 61, ca: 6, tvet: 11, pi: 0, li: 8, pa: 4, total: 90 }
     };
+
     const pnpRangesStandard = {
       "Tahap 1": { bersemuka: [80, 95], kendiri: [0, 17], penilaian: [3, 20] },
       "Tahap 2": { bersemuka: [80, 95], kendiri: [0, 17], penilaian: [3, 20] },
@@ -665,6 +735,7 @@
       "Tahap 4": { bersemuka: [60, 80], kendiri: [10, 25], penilaian: [10, 25] },
       "Tahap 5": { bersemuka: [50, 70], kendiri: [15, 30], penilaian: [15, 30] }
     };
+
     const pnpRangesJadual6b = {
       "Tahap 1": { bersemuka: [40, 70], kendiri: [20, 50], penilaian: [10, 20] },
       "Tahap 2": { bersemuka: [40, 70], kendiri: [20, 50], penilaian: [10, 20] },
@@ -674,8 +745,8 @@
     };
 
     let dbNoss = [], dbJajar = {}, dbWaData = {};
-    let cuPnpSettings = {}, waOffsets = {}, matrixManualEditsTeori = {}, matrixManualEditsAmali = {}, combinedPlanTitles = {};
-    let jsuEdits = {}, jsuPerformanceTicks = {}, jsuSubjSelections = {};
+    let cuPnpSettings = {}, waOffsets = {}, matrixManualEditsTeori = {}, matrixManualEditsAmali = {}, combinedPlanTitles = {}, sessionSplitOverrides = {};
+    let jsuKetEdits = {}, jsuPerformanceTicks = {}, jsuSubjSelections = {}, jsuDisplayMode = {};
     let waCalculatedHours = {};
     let cuCalculatedCredits = {};
     let currentOpenJsuIdx = 0;
@@ -686,11 +757,17 @@
     function safeGetStorage(k, f) { try { return localStorage.getItem(k) || f; } catch (e) { return f; } }
     function safeSetStorage(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
-    let pbInfo = { name: safeGetStorage('jpk_pb_name', 'Pusat Latihan Kemahiran ABC'), address: safeGetStorage('jpk_pb_address', 'Shah Alam, Selangor') };
+    let pbInfo = {
+      name: safeGetStorage('jpk_pb_name', 'Pusat Latihan Kemahiran ABC'),
+      address: safeGetStorage('jpk_pb_address', 'Shah Alam, Selangor')
+    };
 
     function filterCoreCuList(list) {
       if (!list || list.length === 0) return [];
-      let filtered = list.filter(cu => { let c = (cu.code || "").toUpperCase(); return !/-E\d+/i.test(c) && !c.includes("-E0") && !c.includes("-E1"); });
+      let filtered = list.filter(cu => {
+        let c = (cu.code || "").toUpperCase();
+        return !/-E\d+/i.test(c) && !c.includes("-E0") && !c.includes("-E1");
+      });
       return filtered.length > 0 ? filtered : list;
     }
 
@@ -711,26 +788,35 @@
     }
 
     window.onload = function() {
-      initSessionTimer(); updatePrintHeaderDisplay();
-      
+      initSessionTimer();
+      updatePrintHeaderDisplay();
+
       const timeoutId = setTimeout(() => {
         if (!isDataLoaded) initMockData();
-      }, 4000);
+      }, 2500);
 
       if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run.withSuccessHandler((d) => { clearTimeout(timeoutId); onDataLoadedSuccess(d); })
-        .withFailureHandler(() => { clearTimeout(timeoutId); initMockData(); })
-        .getMasterDataFromSheet();
+        google.script.run
+          .withSuccessHandler((d) => { clearTimeout(timeoutId); onDataLoadedSuccess(d); })
+          .withFailureHandler(() => { clearTimeout(timeoutId); initMockData(); })
+          .getMasterDataFromSheet();
       } else {
         fetch("https://script.google.com/macros/s/AKfycbyD9bx1g9OH11pP0UaoIEZ_Ri2RzjF7B58hZoNIIjg6yd0jUM0QUMJOr8AmfA3KCz3aDQ/exec?action=getMasterData")
-          .then(r => r.json()).then(d => { clearTimeout(timeoutId); onDataLoadedSuccess(d); })
-          .catch(e => { clearTimeout(timeoutId); initMockData(); });
+          .then(r => r.json())
+          .then(d => { clearTimeout(timeoutId); onDataLoadedSuccess(d); })
+          .catch(() => { clearTimeout(timeoutId); initMockData(); });
       }
     };
 
     function initSessionTimer() {
       let s = 3 * 3600;
-      setInterval(() => { if (s > 0) s--; document.getElementById('sessionTimerText').innerText = `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor((s%3600)/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }, 1000);
+      setInterval(() => {
+        if (s > 0) s--;
+        const el = document.getElementById('sessionTimerText');
+        if (el) {
+          el.innerText = `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor((s%3600)/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+        }
+      }, 1000);
     }
 
     function updatePrintHeaderDisplay() {
@@ -741,7 +827,7 @@
     function triggerPrintWithSetup() {
       document.getElementById('printProgCodeDisplay').innerText = `Kod: ${document.getElementById('kodProgram')?.value.trim() || '-'}`;
       document.getElementById('printProgNameDisplay').innerText = `Program: ${document.getElementById('namaProgramDisplay')?.innerText || '-'}`;
-      
+
       const printNotice = document.getElementById('printAuditNotice');
       if (auditErrors.length > 0) {
         let html = `<div><strong>⚠️ NOTA AUDIT SEMAKAN SISTEM (KETIDAKSEIMBANGAN SEMASA CETAKAN)</strong></div>`;
@@ -754,58 +840,104 @@
         printNotice.innerHTML = '';
       }
 
-      calculateAll(); renderTab3All(); renderJsuTab();
+      calculateAll();
+      renderTab3All();
+      renderJsuTab();
       document.querySelectorAll('.cu-accordion-body').forEach(el => el.classList.add('open'));
       document.querySelectorAll('.cu-accordion-header span:last-child').forEach(s => s.innerText = '▲');
       setTimeout(() => window.print(), 150);
     }
 
-    function onDataLoadedSuccess(d) { 
+    function onDataLoadedSuccess(d) {
       isDataLoaded = true;
-      if (!d) { initMockData(); return; }
-      dbNoss = d.noss || []; dbJajar = d.jajar || {}; dbWaData = d.waData || {}; 
-      populateProgramDatalist(); 
+      if (!d || !d.noss || d.noss.length === 0) {
+        initMockData();
+        return;
+      }
+      dbNoss = d.noss;
+      dbJajar = d.jajar || {};
+      dbWaData = d.waData || {};
+      populateProgramDatalist();
+      if (!document.getElementById('kodProgram').value) {
+        document.getElementById('kodProgram').value = dbNoss[0].code;
+        onProgramCodeSelect();
+      }
     }
-    
-    function onDataLoadedFailure(e) { initMockData(); }
 
     function initMockData() {
       isDataLoaded = true;
-      dbNoss = [{ code: "0842-006-4:2020", name: "PENTADBIRAN PENGURUSAN KETENTERAMAN AWAM", statusTahap: "Bermula Tahap 4" }, { code: "A011-001-2:2018", name: "OPERASI FLORIKULTUR", statusTahap: "Bermula Tahap 2" }];
-      dbJajar = { 
+      dbNoss = [
+        { code: "0842-006-4:2020", name: "PENTADBIRAN PENGURUSAN KETENTERAMAN AWAM", statusTahap: "Bermula Tahap 4" },
+        { code: "A011-001-2:2018", name: "OPERASI FLORIKULTUR", statusTahap: "Bermula Tahap 2" },
+        { code: "A014-001-4:2017", name: "PENTADBIRAN PEMBANGUNAN LADANG TERNAKAN", statusTahap: "Tahap 4" }
+      ];
+      dbJajar = {
         "0842-006-4:2020": [
           { code: "0842-006-4:2020-C01", name: "PENTADBIRAN PENGURUSAN KETENTERAMAN AWAM/BENCANA", asal: 360 },
           { code: "0842-006-4:2020-C02", name: "PELAKSANAAN PENCEGAHAN JENAYAH", asal: 360 }
-        ] 
+        ],
+        "A011-001-2:2018": [
+          { code: "A011-001-2:2018-C01", name: "PENYEDIAAN KAWASAN & TANAMAN FLORIKULTUR", asal: 120 }
+        ],
+        "A014-001-4:2017": [
+          { code: "A014-001-4:2017-C01", name: "PENTADBIRAN PEMBANGUNAN LADANG TERNAKAN", asal: 240 }
+        ]
       };
-      dbWaData = { 
+      dbWaData = {
+        "0842-006-4:2020-C01": [
+          { noWa: "CU1-WA1", namaWa: "Sediakan Keperluan & Perancangan Operasi", masa: 90 },
+          { noWa: "CU1-WA2", namaWa: "Sediakan Peralatan & Mesin", masa: 100 },
+          { noWa: "CU1-WA3", namaWa: "Laksanakan Operasi", masa: 90 },
+          { noWa: "CU1-WA4", namaWa: "Pemeriksaan Kualiti", masa: 80 }
+        ],
         "0842-006-4:2020-C02": [
           { noWa: "CU2-WA1", namaWa: "Atur penugasan rondaan.", masa: 144 },
           { noWa: "CU2-WA2", namaWa: "Laksana Operasi Bersepadu.", masa: 108 },
           { noWa: "CU2-WA3", namaWa: "Laksana mesyuarat berjadual bersama pemimpin masyarakat.", masa: 108 }
-        ] 
+        ],
+        "A011-001-2:2018-C01": [
+          { noWa: "CU1-WA1", namaWa: "Sediakan tapak & media tanaman.", masa: 40 },
+          { noWa: "CU1-WA2", namaWa: "Laksana penanaman & penjagaan tanaman.", masa: 50 },
+          { noWa: "CU1-WA3", namaWa: "Laksana penuaian & pengendalian pascatuai.", masa: 30 }
+        ],
+        "A014-001-4:2017-C01": [
+          { noWa: "CU1-WA1", namaWa: "Menilai perkembangan ladang ternakan", masa: 80 },
+          { noWa: "CU1-WA2", namaWa: "Sediakan jadual rancangan pembangunan ladang ternakan", masa: 80 },
+          { noWa: "CU1-WA3", namaWa: "Memantau pembangunan ladang ternakan", masa: 80 }
+        ]
       };
       populateProgramDatalist();
+      const inp = document.getElementById('kodProgram');
+      if (inp && !inp.value) {
+        inp.value = "0842-006-4:2020";
+        onProgramCodeSelect();
+      }
     }
 
     function populateProgramDatalist() {
       const inp = document.getElementById('kodProgram');
-      const dl = document.getElementById('programListDatalist'); 
-      if (!dl || !inp) return; 
+      const dl = document.getElementById('programListDatalist');
+      if (!dl || !inp) return;
       dl.innerHTML = '';
-      dbNoss.forEach(p => { const o = document.createElement('option'); o.value = p.code; o.label = `${p.code} - ${p.name}`; dl.appendChild(o); });
+      dbNoss.forEach(p => {
+        const o = document.createElement('option');
+        o.value = p.code;
+        o.label = `${p.code} - ${p.name}`;
+        dl.appendChild(o);
+      });
       inp.disabled = false;
       inp.placeholder = "-- Sila Taip & Pilih Kod Program --";
     }
 
     function onProgramInput() {
-      const c = document.getElementById('kodProgram').value.trim(); 
+      const c = document.getElementById('kodProgram').value.trim();
       const p = dbNoss.find(x => x.code.toLowerCase() === c.toLowerCase());
       if (p) onProgramCodeSelect();
     }
 
     function updatePelaksanaanAutoDisplay() {
-      const isHigh = (document.getElementById('statusTahap')?.value || "Bermula Tahap 2").includes('Tahap 4') || (document.getElementById('statusTahap')?.value || "Bermula Tahap 2").includes('Tahap 5');
+      const statusVal = document.getElementById('statusTahap')?.value || "Bermula Tahap 2";
+      const isHigh = statusVal.includes('Tahap 4') || statusVal.includes('Tahap 5');
       document.getElementById('pelaksanaanAutoDisplay').innerText = isHigh ? "40% (PL) & 60% (SY)" : "30% (PL) & 70% (SY)";
       document.getElementById('pelaksanaanHidden').value = isHigh ? "40-60" : "30-70";
     }
@@ -813,22 +945,47 @@
     function onModPentauliahanChange() {
       const mod = document.getElementById('modPentauliahan')?.value || "ADI";
       const tg = document.getElementById('toggleKendiri50');
-      if (mod === 'SLaPB') { document.getElementById('panelPelaksanaanLatihan').style.opacity = '0.5'; if (tg) tg.disabled = !APP_CONFIG.slapbAllowKendiri50; } 
-      else { document.getElementById('panelPelaksanaanLatihan').style.opacity = '1'; if (tg) { tg.checked = false; tg.disabled = !APP_CONFIG.adiAllowKendiri50; } }
-      onToggleKendiriChange(); updatePelaksanaanAutoDisplay(); calculateAll(); renderTab3All(); renderJsuTab();
+      if (mod === 'SLaPB') {
+        document.getElementById('panelPelaksanaanLatihan').style.opacity = '0.5';
+        if (tg) tg.disabled = !APP_CONFIG.slapbAllowKendiri50;
+      } else {
+        document.getElementById('panelPelaksanaanLatihan').style.opacity = '1';
+        if (tg) { tg.checked = false; tg.disabled = !APP_CONFIG.adiAllowKendiri50; }
+      }
+      onToggleKendiriChange();
+      updatePelaksanaanAutoDisplay();
+      calculateAll();
+      renderTab3All();
+      renderJsuTab();
     }
 
     function onProgramCodeSelect() {
-      const c = document.getElementById('kodProgram').value.trim(); const p = dbNoss.find(x => x.code.toLowerCase() === c.toLowerCase());
-      if (p) { document.getElementById('namaProgramDisplay').innerText = p.name; document.getElementById('statusTahapDisplay').innerText = p.statusTahap; document.getElementById('statusTahap').value = p.statusTahap; } 
-      else { document.getElementById('namaProgramDisplay').innerText = c ? "PROGRAM KUSTOM / TAIP SENDIRI" : "Sila pilih program di atas..."; }
-      updatePelaksanaanAutoDisplay(); renderCuTableRows(c); calculateAll(); renderTab3All(); renderJsuTab();
+      const c = document.getElementById('kodProgram').value.trim();
+      const p = dbNoss.find(x => x.code.toLowerCase() === c.toLowerCase());
+      if (p) {
+        document.getElementById('namaProgramDisplay').innerText = p.name;
+        document.getElementById('statusTahapDisplay').innerText = p.statusTahap;
+        document.getElementById('statusTahap').value = p.statusTahap;
+      } else {
+        document.getElementById('namaProgramDisplay').innerText = c ? "PROGRAM KUSTOM / TAIP SENDIRI" : "Sila pilih program di atas...";
+      }
+      updatePelaksanaanAutoDisplay();
+      renderCuTableRows(c);
+      calculateAll();
+      renderTab3All();
+      renderJsuTab();
     }
 
     function onToggleKendiriChange() {
-      const tg = document.getElementById('toggleKendiri50'); const lbl = document.getElementById('pnpToggleLabel');
-      if (tg && lbl) { lbl.innerText = tg.checked ? "Kendiri 50% (Pilihan 2)" : "Standard (Pilihan 1)"; lbl.style.color = tg.checked ? "#d97706" : "#1e40af"; }
-      calculateAll(); renderTab3All(); renderJsuTab();
+      const tg = document.getElementById('toggleKendiri50');
+      const lbl = document.getElementById('pnpToggleLabel');
+      if (tg && lbl) {
+        lbl.innerText = tg.checked ? "Kendiri 50% (Pilihan 2)" : "Standard (Pilihan 1)";
+        lbl.style.color = tg.checked ? "#d97706" : "#1e40af";
+      }
+      calculateAll();
+      renderTab3All();
+      renderJsuTab();
     }
 
     function onTvetModuleChange() {
@@ -838,38 +995,60 @@
     }
 
     function onTvetRatioToggle() {
-      const tg = document.getElementById('toggleTvetRatio'); const lbl = document.getElementById('lblTvetRatio');
-      if (tg.checked) { lbl.innerText = "Ikut Program"; lbl.style.color = "#0f766e"; tg.nextElementSibling.style.backgroundColor = "#0d9488"; } 
-      else { lbl.innerText = "100% PL"; lbl.style.color = "#047857"; tg.nextElementSibling.style.backgroundColor = "#10b981"; }
+      const tg = document.getElementById('toggleTvetRatio');
+      const lbl = document.getElementById('lblTvetRatio');
+      if (tg.checked) {
+        lbl.innerText = "Ikut Program"; lbl.style.color = "#0f766e"; tg.nextElementSibling.style.backgroundColor = "#0d9488";
+      } else {
+        lbl.innerText = "100% PL"; lbl.style.color = "#047857"; tg.nextElementSibling.style.backgroundColor = "#10b981";
+      }
       calculateAll();
     }
 
     function switchMainTab(id) {
       document.querySelectorAll('.tab-content-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab-nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-      document.getElementById('btn' + id.replace('Content','')).classList.add('active');
+      const targetPanel = document.getElementById(id);
+      if (targetPanel) targetPanel.classList.add('active');
+
+      const tabNumber = id.replace('tab', '').replace('Content', '');
+      const activeBtn = document.getElementById('btnTab' + tabNumber);
+      if (activeBtn) activeBtn.classList.add('active');
+
       if (id === 'tab3Content') renderTab3All();
       if (id === 'tab4Content') renderJsuTab();
     }
 
     function getWaListForCu(pCode, cCode) {
       if (dbWaData[cCode] && dbWaData[cCode].length > 0) return dbWaData[cCode];
-      let comp = (pCode || "") + "___" + cCode; if (dbWaData[comp] && dbWaData[comp].length > 0) return dbWaData[comp];
+      let comp = (pCode || "") + "___" + cCode;
+      if (dbWaData[comp] && dbWaData[comp].length > 0) return dbWaData[comp];
       for (let k in dbWaData) if (k.toLowerCase().includes(cCode.toLowerCase())) return dbWaData[k];
-      return [ { noWa: "CU1-WA1", namaWa: "Sediakan Keperluan & Perancangan Operasi", masa: 24 }, { noWa: "CU1-WA2", namaWa: "Sediakan Peralatan & Mesin", masa: 40 }, { noWa: "CU1-WA3", namaWa: "Laksanakan Operasi", masa: 24 }, { noWa: "CU1-WA4", namaWa: "Pemeriksaan Kualiti", masa: 24 } ];
+      return [
+        { noWa: "CU1-WA1", namaWa: "Sediakan Keperluan & Perancangan Operasi", masa: 24 },
+        { noWa: "CU1-WA2", namaWa: "Sediakan Peralatan & Mesin", masa: 40 },
+        { noWa: "CU1-WA3", namaWa: "Laksanakan Operasi", masa: 24 },
+        { noWa: "CU1-WA4", namaWa: "Pemeriksaan Kualiti", masa: 24 }
+      ];
     }
 
     function renderCuTableRows(pCode) {
-      const tb = document.getElementById('cuTableBody'); if (!tb) return; tb.innerHTML = '';
+      const tb = document.getElementById('cuTableBody');
+      if (!tb) return;
+      tb.innerHTML = '';
       let cuList = filterCoreCuList(dbJajar[pCode] || []);
-      if (cuList.length === 0) cuList = [ { code: (pCode || "PROG") + "-C01", name: "PENYEDIAAN OPERASI UTAMA", asal: 80 } ];
+      if (cuList.length === 0) {
+        cuList = [{ code: (pCode || "PROG") + "-C01", name: "PENYEDIAAN OPERASI UTAMA", asal: 80 }];
+      }
 
       cuList.forEach((cu) => {
         let waCount = getWaListForCu(pCode, cu.code).length;
-        const tr = document.createElement('tr'); tr.className = 'cu-main-row'; tr.id = `cu-row-${cu.code}`; tr.setAttribute('data-cucode', cu.code);
+        const tr = document.createElement('tr');
+        tr.className = 'cu-main-row';
+        tr.id = `cu-row-${cu.code}`;
+        tr.setAttribute('data-cucode', cu.code);
         tr.innerHTML = `
-          <td class="no-print"><button class="btn-circle-toggle" id="btn-toggle-${cu.code}" onclick="toggleWaAccordion('${cu.code}')"><span>▼</span></button></td>
+          <td class="no-print"><button type="button" class="btn-circle-toggle" id="btn-toggle-${cu.code}" onclick="toggleWaAccordion('${cu.code}')"><span>▼</span></button></td>
           <td style="text-align:left; font-weight:700; font-family:'JetBrains Mono',monospace; font-size:0.75rem;">${cu.code}</td>
           <td style="text-align:left; font-weight:600;">${cu.name} <span style="font-size:0.72rem; color:#64748b; font-weight:normal;">(${waCount} WA)</span></td>
           <td class="cu-asal" style="background:#fce7f3; font-weight:700;">${cu.asal || 80}</td>
@@ -884,7 +1063,9 @@
         `;
         tb.appendChild(tr);
 
-        const trW = document.createElement('tr'); trW.className = 'wa-subrow'; trW.id = `wa-row-${cu.code}`;
+        const trW = document.createElement('tr');
+        trW.className = 'wa-subrow';
+        trW.id = `wa-row-${cu.code}`;
         trW.innerHTML = `
           <td colspan="12" style="padding:0; background:#f8fafc;">
             <div style="padding:14px; border:1px solid #cbd5e1; margin:8px 4px; border-radius:8px;">
@@ -916,21 +1097,38 @@
 
     function toggleWaAccordion(cCode) {
       const r = document.getElementById(`wa-row-${cCode}`), b = document.getElementById(`btn-toggle-${cCode}`);
-      if (!r) return; const isOpen = r.classList.contains('active');
+      if (!r) return;
+      const isOpen = r.classList.contains('active');
       document.querySelectorAll('.wa-subrow').forEach(x => x.classList.remove('active'));
       document.querySelectorAll('.btn-circle-toggle span').forEach(s => s.innerText = '▼');
       if (!isOpen) { r.classList.add('active'); if (b) b.querySelector('span').innerText = '▲'; }
     }
 
-    function onSliderSemukaInput(c, v) { 
-      if (document.getElementById('modPentauliahan')?.value === 'ADI' && APP_CONFIG.adiSyncAllCuSliders) document.querySelectorAll('.cu-main-row').forEach(r => { let cC = r.getAttribute('data-cucode'); if (!cuPnpSettings[cC]) cuPnpSettings[cC] = {}; cuPnpSettings[cC].semuka = parseInt(v); });
-      else { if (!cuPnpSettings[c]) cuPnpSettings[c] = {}; cuPnpSettings[c].semuka = parseInt(v); }
+    function onSliderSemukaInput(c, v) {
+      if (document.getElementById('modPentauliahan')?.value === 'ADI' && APP_CONFIG.adiSyncAllCuSliders) {
+        document.querySelectorAll('.cu-main-row').forEach(r => {
+          let cC = r.getAttribute('data-cucode');
+          if (!cuPnpSettings[cC]) cuPnpSettings[cC] = {};
+          cuPnpSettings[cC].semuka = parseInt(v, 10);
+        });
+      } else {
+        if (!cuPnpSettings[c]) cuPnpSettings[c] = {};
+        cuPnpSettings[c].semuka = parseInt(v, 10);
+      }
       calculateAll(); renderTab3All(); renderJsuTab();
     }
 
     function onSliderKendiriInput(c, v) {
-      if (document.getElementById('modPentauliahan')?.value === 'ADI' && APP_CONFIG.adiSyncAllCuSliders) document.querySelectorAll('.cu-main-row').forEach(r => { let cC = r.getAttribute('data-cucode'); if (!cuPnpSettings[cC]) cuPnpSettings[cC] = {}; cuPnpSettings[cC].kendiri = parseInt(v); });
-      else { if (!cuPnpSettings[c]) cuPnpSettings[c] = {}; cuPnpSettings[c].kendiri = parseInt(v); }
+      if (document.getElementById('modPentauliahan')?.value === 'ADI' && APP_CONFIG.adiSyncAllCuSliders) {
+        document.querySelectorAll('.cu-main-row').forEach(r => {
+          let cC = r.getAttribute('data-cucode');
+          if (!cuPnpSettings[cC]) cuPnpSettings[cC] = {};
+          cuPnpSettings[cC].kendiri = parseInt(v, 10);
+        });
+      } else {
+        if (!cuPnpSettings[c]) cuPnpSettings[c] = {};
+        cuPnpSettings[c].kendiri = parseInt(v, 10);
+      }
       calculateAll(); renderTab3All(); renderJsuTab();
     }
 
@@ -953,45 +1151,70 @@
       document.getElementById('kreditPA').innerText = struct.pa > 0 ? struct.pa : '-';
       document.getElementById('kreditJumlah').innerText = struct.total;
 
-      const jamTeras = struct.teras * 40; document.getElementById('jamTeras').innerText = jamTeras.toLocaleString();
+      const jamTeras = struct.teras * 40;
+      document.getElementById('jamTeras').innerText = jamTeras.toLocaleString();
+
       const [rkPct, rsPct] = (document.getElementById('pelaksanaanHidden')?.value || "30-70").split('-').map(Number);
       let plPct = rkPct, syPct = rsPct;
       if (mod !== 'ADI') { plPct = 100; syPct = 0; }
-      
-      const plTerasVal = Math.round(jamTeras * (plPct / 100)), syTerasVal = Math.round(jamTeras * (syPct / 100));
+
+      const plTerasVal = Math.round(jamTeras * (plPct / 100));
+      const syTerasVal = Math.round(jamTeras * (syPct / 100));
       document.getElementById('plTeras').innerText = plTerasVal.toLocaleString();
 
       const jamCA = struct.ca * 40, jamTVET = struct.tvet * 40;
-      document.getElementById('jamCA').innerText = jamCA; document.getElementById('plCA').innerText = jamCA;
+      document.getElementById('jamCA').innerText = jamCA;
+      document.getElementById('plCA').innerText = jamCA;
       document.getElementById('jamTVET').innerText = jamTVET;
-      
+
       let plTvetVal = 0, syTvetVal = 0;
       const tvetMod = document.getElementById('modulTvetSelect')?.value || "i";
-      if (mod === 'SLaPB') { plTvetVal = jamTVET; } else {
-        if (['iv','v','vi'].includes(tvetMod) && !document.getElementById('toggleTvetRatio')?.checked) { plTvetVal = jamTVET; }
-        else { plTvetVal = Math.round(jamTVET * (plPct/100)); syTvetVal = Math.round(jamTVET * (syPct/100)); }
+      if (mod === 'SLaPB') {
+        plTvetVal = jamTVET;
+      } else {
+        if (['iv', 'v', 'vi'].includes(tvetMod) && !document.getElementById('toggleTvetRatio')?.checked) {
+          plTvetVal = jamTVET;
+        } else {
+          plTvetVal = Math.round(jamTVET * (plPct / 100));
+          syTvetVal = Math.round(jamTVET * (syPct / 100));
+        }
       }
       document.getElementById('plTVET').innerText = plTvetVal;
+
+      const jamPA = (struct.pa || 0) * 40;
+      document.getElementById('plPA').innerText = jamPA > 0 ? jamPA : '-';
 
       document.getElementById('jamJumlah').innerText = (struct.total * 40).toLocaleString();
       document.getElementById('plJumlah').innerText = (plTerasVal + jamCA + plTvetVal).toLocaleString();
 
       const syTerasEl = document.getElementById('syTeras'), tdWajib = document.getElementById('tdModulWajibHeader');
       if (mod === 'SLaPB') {
-        if (syTerasEl) { syTerasEl.rowSpan = 7; syTerasEl.innerHTML = `<div style="font-size:0.76rem; font-weight:700; color:#64748b; line-height:1.45; padding:8px 4px; max-width:125px; margin:0 auto; word-wrap:break-word;">Hanya terpakai untuk<br>Pentauliahan ADI</div>`; syTerasEl.style.backgroundColor = '#f1f5f9'; }
+        if (syTerasEl) {
+          syTerasEl.rowSpan = 7;
+          syTerasEl.innerHTML = `<div style="font-size:0.76rem; font-weight:700; color:#64748b; line-height:1.45; padding:8px 4px; max-width:125px; margin:0 auto; word-wrap:break-word;">Hanya terpakai untuk<br>Pentauliahan ADI</div>`;
+          syTerasEl.style.backgroundColor = '#f1f5f9';
+        }
         if (tdWajib) tdWajib.colSpan = 4;
         document.querySelectorAll('.col-sy-child').forEach(el => el.style.display = 'none');
-        document.getElementById('syJumlah').innerText = '-'; document.getElementById('syJumlah').style.color = '#94a3b8';
+        document.getElementById('syJumlah').innerText = '-';
+        document.getElementById('syJumlah').style.color = '#94a3b8';
       } else {
-        if (syTerasEl) { syTerasEl.rowSpan = 1; syTerasEl.innerText = syTerasVal.toLocaleString(); syTerasEl.style.backgroundColor = ''; }
+        if (syTerasEl) {
+          syTerasEl.rowSpan = 1;
+          syTerasEl.innerText = syTerasVal.toLocaleString();
+          syTerasEl.style.backgroundColor = '';
+        }
         if (tdWajib) tdWajib.colSpan = 5;
         document.querySelectorAll('.col-sy-child').forEach(el => el.style.display = '');
         document.getElementById('syTVET').innerText = syTvetVal;
-        document.getElementById('syJumlah').innerText = (syTerasVal + syTvetVal).toLocaleString(); document.getElementById('syJumlah').style.color = '#1e3a8a';
+        document.getElementById('syJumlah').innerText = (syTerasVal + syTvetVal).toLocaleString();
+        document.getElementById('syJumlah').style.color = '#1e3a8a';
       }
 
       let cleanTahap = status.replace('Bermula ', '');
-      let range = (document.getElementById('toggleKendiri50')?.checked) ? (pnpRangesJadual6b[cleanTahap] || pnpRangesJadual6b["Tahap 2"]) : (pnpRangesStandard[cleanTahap] || pnpRangesStandard["Tahap 2"]);
+      let range = (document.getElementById('toggleKendiri50')?.checked)
+        ? (pnpRangesJadual6b[cleanTahap] || pnpRangesJadual6b["Tahap 2"])
+        : (pnpRangesStandard[cleanTahap] || pnpRangesStandard["Tahap 2"]);
       document.getElementById('lblJulatSemuka').innerText = `${range.bersemuka[0]} - ${range.bersemuka[1]}%`;
       document.getElementById('lblJulatKendiri').innerText = `${range.kendiri[0]} - ${range.kendiri[1]}%`;
       document.getElementById('lblJulatPenilaian').innerText = `${range.penilaian[0]} - ${range.penilaian[1]}%`;
@@ -1021,20 +1244,31 @@
         const ss = r.querySelector('.slider-semuka'), sk = r.querySelector('.slider-kendiri');
         if (ss) { ss.min = range.bersemuka[0]; ss.max = range.bersemuka[1]; ss.value = sVal; }
         if (sk) { sk.min = range.kendiri[0]; sk.max = range.kendiri[1]; sk.value = kVal; }
-        r.querySelector('.val-semuka').innerText = `${sVal}%`; r.querySelector('.val-kendiri').innerText = `${kVal}%`; r.querySelector('.val-penilaian').innerText = `${pVal}%`;
+        r.querySelector('.val-semuka').innerText = `${sVal}%`;
+        r.querySelector('.val-kendiri').innerText = `${kVal}%`;
+        r.querySelector('.val-penilaian').innerText = `${pVal}%`;
 
-        const bersemuka = Math.round(fVal * (sVal / 100)), kendiri = Math.round(fVal * (kVal / 100)), penilaian = Math.max(0, fVal - bersemuka - kendiri);
+        const bersemuka = Math.round(fVal * (sVal / 100));
+        const kendiri = Math.round(fVal * (kVal / 100));
+        const penilaian = Math.max(0, fVal - bersemuka - kendiri);
 
-        r.querySelector('.cu-dijajar').innerText = dijajar; r.querySelector('.cu-kredit').innerText = kredit.toFixed(1); r.querySelector('.cu-kredit-baharu').innerText = kreditBaharu.toFixed(1);
-        r.querySelector('.cu-jam-semuka').innerText = `${bersemuka} jam`; r.querySelector('.cu-jam-kendiri').innerText = `${kendiri} jam`; r.querySelector('.cu-jam-penilaian').innerText = `${penilaian} jam`; r.querySelector('.cu-f').innerText = fVal;
+        r.querySelector('.cu-dijajar').innerText = dijajar;
+        r.querySelector('.cu-kredit').innerText = kredit.toFixed(1);
+        r.querySelector('.cu-kredit-baharu').innerText = kreditBaharu.toFixed(1);
+        r.querySelector('.cu-jam-semuka').innerText = `${bersemuka} jam`;
+        r.querySelector('.cu-jam-kendiri').innerText = `${kendiri} jam`;
+        r.querySelector('.cu-jam-penilaian').innerText = `${penilaian} jam`;
+        r.querySelector('.cu-f').innerText = fVal;
 
-        sumDijajar += dijajar; sumKredit += kredit; sumPelarasan += pelarasan; sumKreditBaharu += kreditBaharu; sumBersemuka += bersemuka; sumKendiri += kendiri; sumPenilaian += penilaian; sumF += fVal;
+        sumDijajar += dijajar; sumKredit += kredit; sumPelarasan += pelarasan;
+        sumKreditBaharu += kreditBaharu; sumBersemuka += bersemuka;
+        sumKendiri += kendiri; sumPenilaian += penilaian; sumF += fVal;
 
         const waBody = document.getElementById(`wa-body-${cuCode}`);
         const waTfoot = document.getElementById(`wa-tfoot-${cuCode}`);
 
         if (waBody) {
-          waBody.innerHTML = ''; 
+          waBody.innerHTML = '';
           let waList = getWaListForCu(programCode, cuCode);
           if (waList.length > 0) {
             let totOrigWaJam = waList.reduce((acc, curr) => acc + (parseFloat(curr.masa) || 0), 0);
@@ -1043,9 +1277,9 @@
             let finalSumRK = 0, finalSumRS = 0;
 
             waList.forEach((wa, wIdx) => {
-              const waKey = `${cuCode}_${wIdx}`; 
+              const waKey = `${cuCode}_${wIdx}`;
               const offset = waOffsets[waKey] || 0;
-              
+
               const jamAsalDb = parseFloat(wa.masa) || Math.round(totOrigWaJam / waList.length);
               const wPct = Math.round((jamAsalDb / totOrigWaJam) * 100);
               const jamDijajarWA = Math.round((jamAsalDb / totOrigWaJam) * fVal);
@@ -1056,8 +1290,11 @@
               const sRK = Math.round(cRK * (sVal / 100));
               const sRS = Math.round(cRS * (sVal / 100));
 
-              waCalculatedHours[waKey] = { rk: sRK, rs: sRS, weightage: wPct, jamAsal: jamAsalDb, jamDijajar: jamDijajarWA, jamAkhir: jamAkhir };
-              finalSumRK += sRK; 
+              waCalculatedHours[waKey] = {
+                rk: sRK, rs: sRS, weightage: wPct,
+                jamAsal: jamAsalDb, jamDijajar: jamDijajarWA, jamAkhir: jamAkhir
+              };
+              finalSumRK += sRK;
               finalSumRS += sRS;
 
               let offsetOptions = '';
@@ -1089,7 +1326,7 @@
 
             let sumWaSemuka = finalSumRK + finalSumRS;
             let diff = sumWaSemuka - bersemuka;
-            let statusText = ''; let statusBg = ''; let statusColor = '';
+            let statusText = '', statusBg = '', statusColor = '';
 
             if (diff === 0) {
               statusText = `${sumWaSemuka} jam (✓ Tepat)`;
@@ -1114,18 +1351,112 @@
         }
       });
 
-      document.getElementById('sumAsal').innerText = sumAsal; document.getElementById('sumDijajar').innerText = sumDijajar; document.getElementById('sumKredit').innerText = sumKredit.toFixed(1);
-      document.getElementById('sumPelarasan').innerText = sumPelarasan; document.getElementById('sumKreditBaharu').innerText = sumKreditBaharu.toFixed(1);
-      document.getElementById('sumBersemuka').innerText = sumBersemuka; document.getElementById('sumKendiri').innerText = sumKendiri; document.getElementById('sumPenilaian').innerText = sumPenilaian; document.getElementById('sumF').innerText = sumF;
+      document.getElementById('sumAsal').innerText = sumAsal;
+      document.getElementById('sumDijajar').innerText = sumDijajar;
+
+      const targetTeras = Number(struct.teras) || 0;
+
+      // Kemas kini indikator sasaran & selisih pada [C] KREDIT (sebelum pelarasan)
+      const sumKrEl = document.getElementById('sumKredit');
+      if (sumKrEl) {
+        const diffKrAsal = Number((sumKredit - targetTeras).toFixed(1));
+        sumKrEl.classList.remove('credit-sum-ok', 'credit-sum-warn');
+        if (Math.abs(diffKrAsal) < 0.05) {
+          sumKrEl.classList.add('credit-sum-ok');
+          sumKrEl.innerHTML = `${sumKredit.toFixed(1)}<span class="credit-sum-sub">✓ Sasaran ${targetTeras}</span>`;
+        } else {
+          sumKrEl.classList.add('credit-sum-warn');
+          const labelDiffAsal = diffKrAsal < 0 ? `x cukup ${Math.abs(diffKrAsal)}` : `terlebih +${diffKrAsal}`;
+          sumKrEl.innerHTML = `${sumKredit.toFixed(1)}<span class="credit-sum-sub">⚠ ${labelDiffAsal} / ${targetTeras}</span>`;
+        }
+      }
+
+      document.getElementById('sumPelarasan').innerText = sumPelarasan;
+
+      const sumKrBaharuEl = document.getElementById('sumKreditBaharu');
+      if (sumKrBaharuEl) {
+        const diffKr = Number((sumKreditBaharu - targetTeras).toFixed(1));
+        sumKrBaharuEl.classList.remove('credit-sum-ok', 'credit-sum-warn');
+        if (Math.abs(diffKr) < 0.05) {
+          sumKrBaharuEl.classList.add('credit-sum-ok');
+          sumKrBaharuEl.innerHTML = `${sumKreditBaharu.toFixed(1)}<span class="credit-sum-sub">✓ Sasaran ${targetTeras}</span>`;
+        } else {
+          sumKrBaharuEl.classList.add('credit-sum-warn');
+          const labelDiff = diffKr < 0 ? `x cukup ${Math.abs(diffKr)}` : `terlebih +${diffKr}`;
+          sumKrBaharuEl.innerHTML = `${sumKreditBaharu.toFixed(1)}<span class="credit-sum-sub">⚠ ${labelDiff} / ${targetTeras}</span>`;
+        }
+      }
+
+      document.getElementById('sumBersemuka').innerText = sumBersemuka;
+      document.getElementById('sumKendiri').innerText = sumKendiri;
+      document.getElementById('sumPenilaian').innerText = sumPenilaian;
+      document.getElementById('sumF').innerText = sumF;
 
       runAuditCheck();
     }
 
+    function syncMatrixToggleButtons() {
+      const sT = document.getElementById('sectionTeoriMapping');
+      const sA = document.getElementById('sectionAmaliMapping');
+      const btnT = document.getElementById('btnToggleMatriksTeori');
+      const btnA = document.getElementById('btnToggleMatriksAmali');
+      const isTeoriOpen = sT && sT.style.display !== 'none';
+      const isAmaliOpen = sA && sA.style.display !== 'none';
+
+      if (btnT) {
+        btnT.classList.toggle('active-teori', isTeoriOpen);
+        btnT.innerHTML = isTeoriOpen ? '🔽 Matriks Teori (Papar)' : '👁️ Matriks Teori';
+      }
+      if (btnA) {
+        btnA.classList.toggle('active-amali', isAmaliOpen);
+        btnA.innerHTML = isAmaliOpen ? '🔽 Matriks Amali (Papar)' : '👁️ Matriks Amali';
+      }
+    }
+
     function toggleMatrixView(t) {
       const sT = document.getElementById('sectionTeoriMapping'), sA = document.getElementById('sectionAmaliMapping');
-      if (t === 'teori') { sT.style.display = sT.style.display === 'none' ? 'block' : 'none'; sA.style.display = 'none'; }
-      else if (t === 'amali') { sA.style.display = sA.style.display === 'none' ? 'block' : 'none'; sT.style.display = 'none'; }
-      else { sT.style.display = 'none'; sA.style.display = 'none'; }
+      if (t === 'teori') {
+        const nextShow = sT.style.display === 'none';
+        sT.style.display = nextShow ? 'block' : 'none';
+        sA.style.display = 'none';
+      } else if (t === 'amali') {
+        const nextShow = sA.style.display === 'none';
+        sA.style.display = nextShow ? 'block' : 'none';
+        sT.style.display = 'none';
+      } else {
+        sT.style.display = 'none';
+        sA.style.display = 'none';
+      }
+      syncMatrixToggleButtons();
+    }
+
+    function onSessionCombineModeChange() {
+      sessionSplitOverrides = {};
+      renderTab3All();
+    }
+
+    function splitSessionGroup(type, cuCode, waIdxList) {
+      if (!sessionSplitOverrides[type]) sessionSplitOverrides[type] = {};
+      if (!sessionSplitOverrides[type][cuCode]) sessionSplitOverrides[type][cuCode] = { forcedSingle: [], forcedMerged: [] };
+      waIdxList.forEach(wIdx => {
+        if (!sessionSplitOverrides[type][cuCode].forcedSingle.includes(wIdx)) {
+          sessionSplitOverrides[type][cuCode].forcedSingle.push(wIdx);
+        }
+        sessionSplitOverrides[type][cuCode].forcedMerged = sessionSplitOverrides[type][cuCode].forcedMerged.filter(x => x !== wIdx);
+      });
+      renderTab3All();
+    }
+
+    function mergeAdjacentWaSession(type, cuCode, waIdxA, waIdxB) {
+      if (!sessionSplitOverrides[type]) sessionSplitOverrides[type] = {};
+      if (!sessionSplitOverrides[type][cuCode]) sessionSplitOverrides[type][cuCode] = { forcedSingle: [], forcedMerged: [] };
+      [waIdxA, waIdxB].forEach(wIdx => {
+        sessionSplitOverrides[type][cuCode].forcedSingle = sessionSplitOverrides[type][cuCode].forcedSingle.filter(x => x !== wIdx);
+        if (!sessionSplitOverrides[type][cuCode].forcedMerged.includes(wIdx)) {
+          sessionSplitOverrides[type][cuCode].forcedMerged.push(wIdx);
+        }
+      });
+      renderTab3All();
     }
 
     function packSessions(cuList, progCode, type) {
@@ -1133,30 +1464,62 @@
       const maxCap = type === 'T' ? jamHari : jamBlok;
       const prefix = type === 'T' ? 'T' : 'A';
       const roman = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii'];
+      const combineMode = document.getElementById('selModGabungSesi')?.value || 'auto';
       let sessions = [], sNum = 1, active = null;
 
       cuList.forEach((cu) => {
         if (active && active.total > 0) { sessions.push(active); active = null; sNum++; }
         let waList = getWaListForCu(progCode, cu.code);
+        const cuOverride = sessionSplitOverrides[type]?.[cu.code] || { forcedSingle: [], forcedMerged: [] };
+
         waList.forEach((wa, waIdx) => {
-          let rem = type === 'T' ? (waCalculatedHours[`${cu.code}_${waIdx}`]?.rk || wa.masa || 8) : (waCalculatedHours[`${cu.code}_${waIdx}`]?.rs || (wa.masa||8)*2);
+          let rem = type === 'T'
+            ? (waCalculatedHours[`${cu.code}_${waIdx}`]?.rk || wa.masa || 8)
+            : (waCalculatedHours[`${cu.code}_${waIdx}`]?.rs || (wa.masa || 8) * 2);
           if (rem <= 0) return;
+
           if (rem > maxCap) {
             if (active && active.total > 0) { sessions.push(active); active = null; sNum++; }
-            let baseCode = prefix + String(sNum).padStart(2, '0'); let part = 0, totalParts = Math.ceil(rem / maxCap);
+            let baseCode = prefix + String(sNum).padStart(2, '0');
+            let part = 0, totalParts = Math.ceil(rem / maxCap);
             while (rem > 0) {
               let chunk = Math.min(rem, maxCap);
-              sessions.push({ code: baseCode + (roman[part] || (part + 1)), baseCode: baseCode, subPart: part + 1, totalParts: totalParts, allocs: [{ cuCode: cu.code, waIdx: waIdx, waName: wa.namaWa, hours: chunk }], total: chunk });
+              sessions.push({
+                code: baseCode + (roman[part] || (part + 1)),
+                baseCode: baseCode,
+                subPart: part + 1,
+                totalParts: totalParts,
+                allocs: [{ cuCode: cu.code, waIdx: waIdx, waName: wa.namaWa, hours: chunk }],
+                total: chunk
+              });
               rem -= chunk; part++;
             }
-            sNum++; return;
+            sNum++;
+            return;
           }
-          if (active && (active.total + rem <= maxCap)) { active.allocs.push({ cuCode: cu.code, waIdx: waIdx, waName: wa.namaWa, hours: rem }); active.total += rem; if (active.total === maxCap) { sessions.push(active); active = null; sNum++; } } 
-          else {
-            if (active && active.total > 0) { sessions.push(active); sNum++; }
-            let baseCode = prefix + String(sNum).padStart(2, '0');
-            active = { code: baseCode, baseCode: baseCode, subPart: 1, totalParts: 1, allocs: [{ cuCode: cu.code, waIdx: waIdx, waName: wa.namaWa, hours: rem }], total: rem };
+
+          const isForcedSingle = cuOverride.forcedSingle.includes(waIdx);
+          const isForcedMerged = cuOverride.forcedMerged.includes(waIdx);
+          const allowMergeWithActive = (combineMode === 'auto' && !isForcedSingle) || (combineMode === 'asing' && isForcedMerged);
+
+          if (active && allowMergeWithActive && (active.total + rem <= maxCap)) {
+            active.allocs.push({ cuCode: cu.code, waIdx: waIdx, waName: wa.namaWa, hours: rem });
+            active.total += rem;
             if (active.total === maxCap) { sessions.push(active); active = null; sNum++; }
+          } else {
+            if (active && active.total > 0) { sessions.push(active); active = null; sNum++; }
+            let baseCode = prefix + String(sNum).padStart(2, '0');
+            active = {
+              code: baseCode,
+              baseCode: baseCode,
+              subPart: 1,
+              totalParts: 1,
+              allocs: [{ cuCode: cu.code, waIdx: waIdx, waName: wa.namaWa, hours: rem }],
+              total: rem
+            };
+            if (isForcedSingle || combineMode === 'asing' || active.total === maxCap) {
+              sessions.push(active); active = null; sNum++;
+            }
           }
         });
         if (active && active.total > 0) { sessions.push(active); active = null; sNum++; }
@@ -1165,7 +1528,8 @@
     }
 
     function renderTab3All() {
-      const pCode = document.getElementById('kodProgram')?.value.trim() || "", mod = document.getElementById('modPentauliahan')?.value || "ADI";
+      const pCode = document.getElementById('kodProgram')?.value.trim() || "";
+      const mod = document.getElementById('modPentauliahan')?.value || "ADI";
       const cuList = filterCoreCuList(dbJajar[pCode] || []);
       const pT = packSessions(cuList, pCode, 'T'), pA = packSessions(cuList, pCode, 'A');
       const { jamHari, jamBlok } = getSessionLimits();
@@ -1176,17 +1540,25 @@
     }
 
     function renderMatrixGeneric(pCode, cuList, pSess, type, tableId, cuBg, badgeClass, maxCap, mod) {
-      const tbl = document.getElementById(tableId); if (!tbl) return; tbl.innerHTML = '';
-      if (type === 'A' && mod === 'ADI') { tbl.innerHTML = `<tr><td style="padding:40px; text-align:center; background:#f8fafc; color:#64748b; font-weight:700; border:1px solid #cbd5e1; border-radius:8px;">🏢 Dilaksanakan di Syarikat (Rujuk Proses Kerja)</td></tr>`; return; }
+      const tbl = document.getElementById(tableId);
+      if (!tbl) return;
+      tbl.innerHTML = '';
+      if (type === 'A' && mod === 'ADI') {
+        tbl.innerHTML = `<tr><td style="padding:40px; text-align:center; background:#f8fafc; color:#64748b; font-weight:700; border:1px solid #cbd5e1; border-radius:8px;">🏢 Dilaksanakan di Syarikat (Rujuk Proses Kerja)</td></tr>`;
+        return;
+      }
 
       let th = `<thead><tr><th class="matrix-col-wa">CU - WORK ACTIVITY</th><th class="matrix-col-jam">JAM</th>`;
-      pSess.forEach(s => th += `<th class="matrix-th-session">${s.code}</th>`); th += `<th style="border:none; background:transparent;"></th></tr></thead><tbody>`;
+      pSess.forEach(s => th += `<th class="matrix-th-session">${s.code}</th>`);
+      th += `<th style="border:none; background:transparent;"></th></tr></thead><tbody>`;
 
       cuList.forEach((cu, cI) => {
         th += `<tr style="background:${cuBg}; font-weight:800; text-align:left;"><td colspan="${pSess.length + 3}">${cu.code} - ${cu.name}</td></tr>`;
         getWaListForCu(pCode, cu.code).forEach((wa, wI) => {
-          let nom = type === 'T' ? (waCalculatedHours[`${cu.code}_${wI}`]?.rk || wa.masa || 8) : (waCalculatedHours[`${cu.code}_${wI}`]?.rs || (wa.masa||8)*2);
-          
+          let nom = type === 'T'
+            ? (waCalculatedHours[`${cu.code}_${wI}`]?.rk || wa.masa || 8)
+            : (waCalculatedHours[`${cu.code}_${wI}`]?.rs || (wa.masa || 8) * 2);
+
           let currentAllocTotal = pSess.reduce((acc, s) => {
             let cK = `${type}_${cu.code}_${wI}_${s.code}`;
             let m = s.allocs.find(a => a.cuCode === cu.code && a.waIdx === wI);
@@ -1197,21 +1569,23 @@
           let isWaDeficient = currentAllocTotal < nom;
           let isWaMax = currentAllocTotal >= nom;
 
-          let jamCellDisplay = isWaDeficient 
+          let jamCellDisplay = isWaDeficient
             ? `<td class="matrix-col-jam" style="background:#fee2e2; color:#b91c1c; font-weight:800;" title="Kurang lagi ${nom - currentAllocTotal} jam">${currentAllocTotal} / ${nom}</td>`
             : `<td class="matrix-col-jam" style="font-weight:800; color:#0f172a;">${nom}</td>`;
 
           th += `<tr><td class="matrix-col-wa"><span class="code-badge ${badgeClass}">CU${cI+1}-WA${wI+1}</span> ${wa.namaWa}</td>${jamCellDisplay}`;
-          
+
           pSess.forEach(s => {
             let m = s.allocs.find(a => a.cuCode === cu.code && a.waIdx === wI);
             if (m) {
-              let cK = `${type}_${cu.code}_${wI}_${s.code}`; 
+              let cK = `${type}_${cu.code}_${wI}_${s.code}`;
               let v = (type === 'T' ? matrixManualEditsTeori : matrixManualEditsAmali)[cK] ?? m.hours;
               let isMin = v <= 0;
               let isMax = v >= maxCap || isWaMax;
-              th += `<td class="matrix-stepper-cell"><div class="stepper-widget ${v>0?'has-value':''}"><button class="btn-step" ${isMin?'disabled':''} onclick="stepSessionHour('${type}', '${cK}', -1, ${m.hours}, '${cu.code}', ${wI}, ${nom})">−</button><span class="step-display-val">${v>0?v:'-'}</span><button class="btn-step" ${isMax?'disabled':''} onclick="stepSessionHour('${type}', '${cK}', 1, ${m.hours}, '${cu.code}', ${wI}, ${nom})">+</button></div></td>`;
-            } else { th += `<td class="matrix-stepper-cell text-muted" style="color:#cbd5e1;">-</td>`; }
+              th += `<td class="matrix-stepper-cell"><div class="stepper-widget ${v>0?'has-value':''}"><button type="button" class="btn-step" ${isMin?'disabled':''} onclick="stepSessionHour('${type}', '${cK}', -1, ${m.hours}, '${cu.code}', ${wI}, ${nom})">−</button><span class="step-display-val">${v>0?v:'-'}</span><button type="button" class="btn-step" ${isMax?'disabled':''} onclick="stepSessionHour('${type}', '${cK}', 1, ${m.hours}, '${cu.code}', ${wI}, ${nom})">+</button></div></td>`;
+            } else {
+              th += `<td class="matrix-stepper-cell" style="color:#cbd5e1;">-</td>`;
+            }
           });
           th += `<td style="border:none; background:transparent;"></td></tr>`;
         });
@@ -1243,8 +1617,13 @@
     }
 
     function renderCombinedPlan(pCode, cuList, mod, pT, pA) {
-      const tbody = document.getElementById('combinedPlanBody'); if (!tbody) return; tbody.innerHTML = '';
-      if (cuList.length === 0) { tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:24px; color:#64748b;">Sila pilih program di atas untuk memaparkan Pelan Mengajar.</td></tr>`; return; }
+      const tbody = document.getElementById('combinedPlanBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      if (cuList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:24px; color:#64748b;">Sila pilih program di atas untuk memaparkan Pelan Mengajar.</td></tr>`;
+        return;
+      }
 
       cuList.forEach((cu, cuIdx) => {
         let waList = getWaListForCu(pCode, cu.code);
@@ -1255,10 +1634,11 @@
         waList.forEach((wa, waIdx) => {
           if (procT.has(waIdx)) return;
           let matchT = cuTSess.filter(s => s.allocs.some(a => a.waIdx === waIdx));
-          
+
           if (matchT.length === 0) {
             tbody.innerHTML += `<tr><td style="font-weight:600;"><span class="code-badge code-badge-blue">CU${cuIdx+1}-WA${waIdx+1}</span> ${wa.namaWa}</td><td>-</td><td style="text-align:center;">-</td><td>-</td><td style="text-align:center;">-</td></tr>`;
-            procT.add(waIdx); return;
+            procT.add(waIdx);
+            return;
           }
 
           if (matchT.length === 1 && matchT[0].allocs.length > 1) {
@@ -1266,20 +1646,28 @@
             let displayCodeT = `[${sObj.code}] ${cu.code}/KP(${sObj.subPart}/${sObj.totalParts})PM`;
             let inputKeyT = `T_${cu.code}_${sObj.code}`, titleValT = combinedPlanTitles[inputKeyT] || '';
             let totalHoursT = sObj.allocs.reduce((sum, al) => sum + (matrixManualEditsTeori[`T_${cu.code}_${al.waIdx}_${sObj.code}`] ?? al.hours), 0);
+            let waIndicesStr = JSON.stringify(sObj.allocs.map(a => a.waIdx));
+            let splitBtnHtml = `<button type="button" class="btn-session-micro btn-session-split no-print" title="Asingkan sesi tergabung ini" onclick='splitSessionGroup("T", "${cu.code}", ${waIndicesStr})'>✂️ Asing</button>`;
 
             sObj.allocs.forEach((al, rIdx) => {
-              procT.add(al.waIdx); let tr = document.createElement('tr');
+              procT.add(al.waIdx);
+              let tr = document.createElement('tr');
               tr.innerHTML += `<td style="font-weight:600; vertical-align:middle;"><span class="code-badge code-badge-blue">CU${cuIdx+1}-WA${al.waIdx+1}</span><br>${al.waName}</td>`;
-              
+
               if (rIdx === 0) {
-                tr.innerHTML += `<td rowspan="${rowSpan}" style="vertical-align:middle;"><div class="code-badge code-badge-blue mb-1">${displayCodeT}</div><input type="text" class="teaching-plan-input" placeholder="Masukkan tajuk PMT..." value="${titleValT}" oninput="onCombinedTitleInput('${cu.code}', '${sObj.code}', this.value, 'T')"></td><td rowspan="${rowSpan}" style="text-align:center; font-weight:800; vertical-align:middle;">${totalHoursT}</td>`;
-                if (mod === 'ADI') { tr.innerHTML += `<td rowspan="${rowSpan}" colspan="2" style="vertical-align:middle; text-align:center; background:#f8fafc; color:#64748b; font-weight:700;">🏢 Dilaksanakan di Syarikat (Rujuk Proses Kerja)</td>`; }
-                else {
+                tr.innerHTML += `<td rowspan="${rowSpan}" style="vertical-align:middle;"><div style="display:flex; flex-wrap:wrap; align-items:center; gap:2px; margin-bottom:4px;"><span class="code-badge code-badge-blue" style="margin-bottom:0;">${displayCodeT}</span>${splitBtnHtml}</div><input type="text" class="teaching-plan-input" placeholder="Masukkan tajuk PMT..." value="${titleValT}" oninput="onCombinedTitleInput('${cu.code}', '${sObj.code}', this.value, 'T')"></td><td rowspan="${rowSpan}" style="text-align:center; font-weight:800; vertical-align:middle;">${totalHoursT}</td>`;
+                if (mod === 'ADI') {
+                  tr.innerHTML += `<td rowspan="${rowSpan}" colspan="2" style="vertical-align:middle; text-align:center; background:#f8fafc; color:#64748b; font-weight:700;">🏢 Dilaksanakan di Syarikat (Rujuk Proses Kerja)</td>`;
+                } else {
                   let aS = cuASess.find(as => as.allocs.some(aa => aa.waIdx === al.waIdx));
                   if (aS) {
                     let aHours = aS.allocs.reduce((sum, aa) => sum + (matrixManualEditsAmali[`A_${cu.code}_${aa.waIdx}_${aS.code}`] ?? aa.hours), 0);
-                    tr.innerHTML += `<td rowspan="${rowSpan}" style="vertical-align:middle;"><div class="code-badge code-badge-green mb-1">[${aS.code}] ${cu.code}/KK(${aS.subPart}/${aS.totalParts})PM</div><input type="text" class="teaching-plan-input" placeholder="Masukkan tajuk PMA..." value="${combinedPlanTitles[`A_${cu.code}_${aS.code}`] || ''}" oninput="onCombinedTitleInput('${cu.code}', '${aS.code}', this.value, 'A')"></td><td rowspan="${rowSpan}" style="text-align:center; font-weight:800; vertical-align:middle;">${aHours}</td>`;
-                  } else { tr.innerHTML += `<td rowspan="${rowSpan}">-</td><td rowspan="${rowSpan}" style="text-align:center;">-</td>`; }
+                    let aWaIndicesStr = JSON.stringify(aS.allocs.map(a => a.waIdx));
+                    let aSplitBtn = aS.allocs.length > 1 ? `<button type="button" class="btn-session-micro btn-session-split no-print" title="Asingkan sesi amali ini" onclick='splitSessionGroup("A", "${cu.code}", ${aWaIndicesStr})'>✂️ Asing</button>` : '';
+                    tr.innerHTML += `<td rowspan="${rowSpan}" style="vertical-align:middle;"><div style="display:flex; flex-wrap:wrap; align-items:center; gap:2px; margin-bottom:4px;"><span class="code-badge code-badge-green" style="margin-bottom:0;">[${aS.code}] ${cu.code}/KK(${aS.subPart}/${aS.totalParts})PM</span>${aSplitBtn}</div><input type="text" class="teaching-plan-input" placeholder="Masukkan tajuk PMA..." value="${combinedPlanTitles[`A_${cu.code}_${aS.code}`] || ''}" oninput="onCombinedTitleInput('${cu.code}', '${aS.code}', this.value, 'A')"></td><td rowspan="${rowSpan}" style="text-align:center; font-weight:800; vertical-align:middle;">${aHours}</td>`;
+                  } else {
+                    tr.innerHTML += `<td rowspan="${rowSpan}">-</td><td rowspan="${rowSpan}" style="text-align:center;">-</td>`;
+                  }
                 }
               }
               tbody.appendChild(tr);
@@ -1290,17 +1678,30 @@
           procT.add(waIdx);
           matchT.forEach((sObj, subIdx) => {
             let tr = document.createElement('tr');
-            if (subIdx === 0) tr.innerHTML += `<td rowspan="${matchT.length}" style="vertical-align:middle; font-weight:600;"><span class="code-badge code-badge-blue">CU${cuIdx+1}-WA${waIdx+1}</span><br>${wa.namaWa}</td>`;
-            
+            if (subIdx === 0) {
+              tr.innerHTML += `<td rowspan="${matchT.length}" style="vertical-align:middle; font-weight:600;"><span class="code-badge code-badge-blue">CU${cuIdx+1}-WA${waIdx+1}</span><br>${wa.namaWa}</td>`;
+            }
+
             let sCode = sObj.code, displayCodeT = `[${sCode}] ${cu.code}/KP(${sObj.subPart}/${sObj.totalParts})PM`;
             let inputKeyT = `T_${cu.code}_${sCode}`, parentKeyT = `T_${cu.code}_${sObj.baseCode}i`;
             let titleValT = combinedPlanTitles[inputKeyT] || (subIdx > 0 ? (combinedPlanTitles[parentKeyT] || '') : '');
             let hoursT = matrixManualEditsTeori[`T_${cu.code}_${waIdx}_${sCode}`] ?? (sObj.allocs.find(a => a.waIdx === waIdx)?.hours ?? sObj.total);
+            const { jamHari: limitT } = getSessionLimits();
+            let mergeBtnT = '';
+            if (waIdx + 1 < waList.length && sObj.allocs.length === 1) {
+              let nextWaIdx = waIdx + 1;
+              let nextHoursT = waCalculatedHours[`${cu.code}_${nextWaIdx}`]?.rk || waList[nextWaIdx].masa || 8;
+              if (hoursT + nextHoursT <= limitT) {
+                mergeBtnT = `<button type="button" class="btn-session-micro btn-session-merge no-print" title="Gabung dengan CU${cuIdx+1}-WA${nextWaIdx+1}" onclick='mergeAdjacentWaSession("T", "${cu.code}", ${waIdx}, ${nextWaIdx})'>🔗 Gabung WA${nextWaIdx+1}</button>`;
+              }
+            }
 
-            tr.innerHTML += `<td><div class="code-badge code-badge-blue mb-1">${displayCodeT}</div><input type="text" class="teaching-plan-input" placeholder="${subIdx===0?"Masukkan tajuk PMT...":`Ulang Tajuk ${sObj.baseCode}i`}" value="${titleValT}" data-serial-parent="T_${cu.code}_${sObj.baseCode}" oninput="onSerialTitleInput('${cu.code}', '${sObj.baseCode}', ${subIdx}, this.value, 'T')"></td><td style="text-align:center; font-weight:800;">${hoursT}</td>`;
+            tr.innerHTML += `<td><div style="display:flex; flex-wrap:wrap; align-items:center; gap:2px; margin-bottom:4px;"><span class="code-badge code-badge-blue" style="margin-bottom:0;">${displayCodeT}</span>${mergeBtnT}</div><input type="text" class="teaching-plan-input" placeholder="${subIdx===0?"Masukkan tajuk PMT...":`Ulang Tajuk ${sObj.baseCode}i`}" value="${titleValT}" data-serial-parent="T_${cu.code}_${sObj.baseCode}" oninput="onSerialTitleInput('${cu.code}', '${sObj.baseCode}', ${subIdx}, this.value, 'T')"></td><td style="text-align:center; font-weight:800;">${hoursT}</td>`;
 
             if (mod === 'ADI') {
-              if (subIdx === 0) tr.innerHTML += `<td rowspan="${matchT.length}" colspan="2" style="vertical-align:middle; text-align:center; background:#f8fafc; color:#64748b; font-weight:700;">🏢 Dilaksanakan di Syarikat (Rujuk Proses Kerja)</td>`;
+              if (subIdx === 0) {
+                tr.innerHTML += `<td rowspan="${matchT.length}" colspan="2" style="vertical-align:middle; text-align:center; background:#f8fafc; color:#64748b; font-weight:700;">🏢 Dilaksanakan di Syarikat (Rujuk Proses Kerja)</td>`;
+              }
             } else {
               let aS = cuASess[subIdx];
               if (aS) {
@@ -1310,7 +1711,9 @@
                 let hoursA = matrixManualEditsAmali[`A_${cu.code}_${waIdx}_${aCode}`] ?? (aS.allocs.find(a => a.waIdx === waIdx)?.hours ?? aS.total);
 
                 tr.innerHTML += `<td><div class="code-badge code-badge-green mb-1">${displayCodeA}</div><input type="text" class="teaching-plan-input" placeholder="${subIdx===0?"Masukkan tajuk PMA...":`Ulang Tajuk ${aS.baseCode}i`}" value="${titleValA}" data-serial-parent="A_${cu.code}_${aS.baseCode}" oninput="onSerialTitleInput('${cu.code}', '${aS.baseCode}', ${subIdx}, this.value, 'A')"></td><td style="text-align:center; font-weight:800;">${hoursA}</td>`;
-              } else { tr.innerHTML += `<td>-</td><td style="text-align:center;">-</td>`; }
+              } else {
+                tr.innerHTML += `<td>-</td><td style="text-align:center;">-</td>`;
+              }
             }
             tbody.appendChild(tr);
           });
@@ -1320,123 +1723,169 @@
 
     function onCombinedTitleInput(c, s, v, t) { combinedPlanTitles[`${t}_${c}_${s}`] = v; }
     function onSerialTitleInput(c, b, idx, v, t) {
-      const rom = ['i','ii','iii','iv','v','vi']; combinedPlanTitles[`${t}_${c}_${b}${rom[idx]||(idx+1)}`] = v;
-      if (idx === 0) { for(let i=1; i<=6; i++) combinedPlanTitles[`${t}_${c}_${b}${rom[i]||(i+1)}`] = v; document.querySelectorAll(`input[data-serial-parent="${t}_${c}_${b}"]`).forEach((inpt, i) => { if (i>0) inpt.value = v; }); }
+      const rom = ['i', 'ii', 'iii', 'iv', 'v', 'vi'];
+      combinedPlanTitles[`${t}_${c}_${b}${rom[idx] || (idx + 1)}`] = v;
+      if (idx === 0) {
+        for (let i = 1; i <= 6; i++) combinedPlanTitles[`${t}_${c}_${b}${rom[i] || (i + 1)}`] = v;
+        document.querySelectorAll(`input[data-serial-parent="${t}_${c}_${b}"]`).forEach((inpt, i) => { if (i > 0) inpt.value = v; });
+      }
     }
-    function resetTab3Distribution() { matrixManualEditsTeori = {}; matrixManualEditsAmali = {}; combinedPlanTitles = {}; renderTab3All(); }
 
-    function getDomainSplit(n, allowSikap = true) {
-      if (n <= 0) return { p: 0, f: 0, s: 0 };
-      if (n === 1) return { p: 1, f: 0, s: 0 };
-      if (n === 2) return { p: 1, f: 1, s: 0 };
-      if (n === 3) return { p: 2, f: 1, s: 0 };
-      if (n === 4) return allowSikap ? { p: 2, f: 1, s: 1 } : { p: 3, f: 1, s: 0 };
-      if (n === 5) return allowSikap ? { p: 3, f: 1, s: 1 } : { p: 3, f: 2, s: 0 };
-      if (n === 6) return allowSikap ? { p: 3, f: 2, s: 1 } : { p: 4, f: 2, s: 0 };
-      let s = allowSikap ? Math.max(1, Math.round(n * 0.15)) : 0;
-      let rem = n - s;
-      let f = Math.max(1, Math.round(rem * 0.35));
-      let p = n - f - s;
-      if (p < f) { p = Math.ceil(rem / 2); f = rem - p; }
-      return { p, f, s };
+    function resetTab3Distribution() {
+      matrixManualEditsTeori = {};
+      matrixManualEditsAmali = {};
+      combinedPlanTitles = {};
+      sessionSplitOverrides = {};
+      const selM = document.getElementById('selModGabungSesi');
+      if (selM) selM.value = 'auto';
+      renderTab3All();
+    }
+
+    /* ========================================================== */
+    /* TAB 4: JSU AUTO-BALANCED R/S/T (+/-1 WA) + KETERAMPILAN   */
+    /* ========================================================== */
+    function computeBalancedJsuRows(cu, pCode, kr, isLanjutan) {
+      let tgt = 40;
+      if (!isLanjutan) {
+        if (kr <= 1) tgt = 10;
+        else if (kr <= 3) tgt = 20;
+        else if (kr <= 6) tgt = 30;
+        else tgt = 40;
+      } else {
+        tgt = 40;
+      }
+
+      const waList = getWaListForCu(pCode, cu.code);
+      const totH = waList.reduce((acc, curr) => acc + (parseFloat(curr.masa) || 8), 0) || (waList.length * 8);
+
+      const rawBil = waList.map(w => ((parseFloat(w.masa) || 8) / totH) * tgt);
+      const qPW = rawBil.map(n => Math.floor(n));
+      let remBil = tgt - qPW.reduce((a, b) => a + b, 0);
+      const fracOrder = rawBil.map((n, i) => ({ i, frac: n - qPW[i] })).sort((a, b) => b.frac - a.frac);
+      for (let k = 0; k < remBil; k++) {
+        qPW[fracOrder[k % fracOrder.length].i] += 1;
+      }
+
+      const targetR = Math.round(tgt * 0.5);
+      const targetS = Math.round(tgt * 0.3);
+      const targetT = Math.max(0, tgt - targetR - targetS);
+
+      const rows = waList.map((w, idx) => {
+        const q = Math.max(1, qPW[idx] || 1);
+        const wPct = Math.round(((parseFloat(w.masa) || 8) / totH) * 100);
+        const r = Math.round(q * 0.5);
+        const s = Math.round(q * 0.3);
+        const t = Math.max(0, q - r - s);
+        return {
+          waIdx: idx,
+          noWa: w.noWa || `CU-WA${idx + 1}`,
+          namaWa: w.namaWa,
+          weightPct: wPct,
+          q,
+          r,
+          s,
+          t
+        };
+      });
+
+      function balanceLevel(prop, targetTotal) {
+        let diff = targetTotal - rows.reduce((sum, item) => sum + item[prop], 0);
+        let guard = 0;
+        while (diff !== 0 && guard < 100) {
+          guard++;
+          if (diff > 0) {
+            const cand = rows
+              .filter(it => (it.r + it.s + it.t) < it.q)
+              .sort((a, b) => a[prop] - b[prop] || b.q - a.q)[0];
+            if (!cand) break;
+            cand[prop] += 1;
+            diff -= 1;
+          } else {
+            const cand = rows
+              .filter(it => it[prop] > 0)
+              .sort((a, b) => b[prop] - a[prop] || b.q - a.q)[0];
+            if (!cand) break;
+            cand[prop] -= 1;
+            diff += 1;
+          }
+        }
+      }
+
+      balanceLevel('r', targetR);
+      balanceLevel('s', targetS);
+      balanceLevel('t', targetT);
+
+      return { tgt, targetR, targetS, targetT, rows };
+    }
+
+    function getJsuKetForRow(cuCode, row) {
+      const kP = `${cuCode}_${row.waIdx}`;
+      const pros = jsuKetEdits[`${kP}_pros`] ?? row.r;
+      const fak  = jsuKetEdits[`${kP}_fak`]  ?? row.s;
+      const sik  = jsuKetEdits[`${kP}_sik`]  ?? row.t;
+      return { pros, fak, sik, total: pros + fak + sik };
+    }
+
+    function setJsuMode(cuCode, mode) {
+      jsuDisplayMode[cuCode] = mode;
+      renderJsuTab();
     }
 
     function renderJsuTab() {
-      const cont = document.getElementById('jsuAccordionsContainer'); if (!cont) return; cont.innerHTML = '';
-      const pCode = document.getElementById('kodProgram')?.value.trim() || "", stat = document.getElementById('statusTahap')?.value || "Tahap 2";
+      const cont = document.getElementById('jsuAccordionsContainer');
+      if (!cont) return;
+      cont.innerHTML = '';
+
+      const pCode = document.getElementById('kodProgram')?.value.trim() || "";
+      const stat = document.getElementById('statusTahap')?.value || "Tahap 2";
       const cuList = filterCoreCuList(dbJajar[pCode] || []);
-      if (cuList.length === 0) { cont.innerHTML = `<div style="padding:24px; text-align:center; color:#64748b; font-weight:700;">Sila pilih program di atas untuk memaparkan JSU.</div>`; return; }
+
+      if (cuList.length === 0) {
+        cont.innerHTML = `<div style="padding:24px; text-align:center; color:#64748b; font-weight:700;">Sila pilih program di atas untuk memaparkan JSU.</div>`;
+        return;
+      }
 
       const isLanjutan = stat.includes('Tahap 4') || stat.includes('Tahap 5');
 
       cuList.forEach((cu, cuIdx) => {
-        let kr = cuCalculatedCredits[cu.code] !== undefined ? cuCalculatedCredits[cu.code] : (Math.round((cu.asal||80) / 40) || 3);
-        let tgt = 40;
-        if (!isLanjutan) { 
-          if (kr <= 3) tgt = 20; 
-          else if (kr <= 6) tgt = 30; 
-          else tgt = 40; 
-        } else { tgt = 40; }
-        
-        let waList = getWaListForCu(pCode, cu.code); 
-        let totH = waList.reduce((acc, curr) => acc + (parseFloat(curr.masa) || 8), 0);
-        let qPW = waList.map(w => Math.max(1, Math.round(((parseFloat(w.masa) || 8) / totH) * tgt)));
-        let diff = tgt - qPW.reduce((a,b)=>a+b, 0); 
-        if (diff !== 0 && qPW.length > 0) qPW[0] += diff;
-
+        const kr = cuCalculatedCredits[cu.code] !== undefined ? cuCalculatedCredits[cu.code] : (Math.round((cu.asal || 80) / 40) || 3);
+        const { tgt, rows } = computeBalancedJsuRows(cu, pCode, kr, isLanjutan);
+        const mode = jsuDisplayMode[cu.code] || 'standard';
+        const mult = mode === 'individu' ? 2 : 1;
         const isOpen = (allJsuOpen || currentOpenJsuIdx === cuIdx);
 
-        let showStruktur1 = isLanjutan;
-        let showStruktur2 = isLanjutan && (kr >= 7);
-        let showEsei = isLanjutan && (kr >= 4);
+        const showStruktur1 = isLanjutan;
+        const showStruktur2 = isLanjutan && (kr >= 7);
+        const showEsei = isLanjutan && (kr >= 4);
+
         let subjMasaText = "30 MINIT (1 SOALAN STRUKTUR)";
         if (kr >= 7) subjMasaText = "1 JAM 30 MINIT (2 STRUKTUR, 1 ESEI)";
         else if (kr >= 4) subjMasaText = "1 JAM (1 STRUKTUR, 1 ESEI)";
 
-        const card = document.createElement('div'); card.className = 'cu-accordion-card';
+        const card = document.createElement('div');
+        card.className = 'cu-accordion-card';
         card.innerHTML = `
           <div class="cu-accordion-header ${isOpen ? 'active' : ''}" onclick="toggleJsuAccordion(${cuIdx})">
             <span>📄 ${cu.code} - ${cu.name} (Kredit: ${kr})</span>
-            <div style="display:flex; align-items:center; gap:10px;">
-              <span style="background:#dbeafe; color:#1e40af; padding:3px 10px; border-radius:9999px; font-size:0.75rem;">Sasaran Objektif: ${tgt} Soalan</span>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span style="background:#dbeafe; color:#1e40af; padding:3px 10px; border-radius:9999px; font-size:0.75rem;">Sasaran Objektif: ${tgt * mult} Soalan (${mode === 'individu' ? 'Individu x2' : 'Standard'})</span>
               ${isLanjutan ? `<span style="background:#fef3c7; color:#b45309; padding:3px 10px; border-radius:9999px; font-size:0.75rem;">Subjektif Aktif</span>` : ''}
               <span>${isOpen ? '▲' : '▼'}</span>
             </div>
           </div>
           <div class="cu-accordion-body ${isOpen ? 'open' : ''}" id="jsu-body-${cuIdx}">
-            
-            <div style="font-weight:800; color:#1e3a8a; font-size:0.8rem; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
-              <span>📌 BAHAGIAN A: PENILAIAN PENGETAHUAN (OBJEKTIF) & PRESTASI</span>
-              <span style="font-size:0.7rem; color:#64748b; font-weight:600;">(Butang [+] disekat automatik apabila kuota aras tercapai)</span>
+
+            <div style="font-weight:800; color:#1e3a8a; font-size:0.8rem; margin-bottom:8px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+              <span>📌 BAHAGIAN A: PENILAIAN PENGETAHUAN (OBJEKTIF) &amp; PRESTASI</span>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;" class="no-print" onclick="event.stopPropagation()">
+                <button type="button" class="jsu-mode-pill ${mode === 'standard' ? 'active-std' : ''}" onclick="setJsuMode('${cu.code}', 'standard')">JSU Standard</button>
+                <button type="button" class="jsu-mode-pill ${mode === 'individu' ? 'active-ind' : ''}" onclick="setJsuMode('${cu.code}', 'individu')">JSU Individu (x2)</button>
+                ${mode === 'standard' ? `<button type="button" class="btn-action-light" style="padding:3px 9px; font-size:0.7rem;" onclick="resetCuJsuKet('${cu.code}')">↺ Reset Keterampilan</button>` : `<span style="font-size:0.7rem; font-weight:700; color:#1e3a8a; background:#eff6ff; border:1px solid #bfdbfe; padding:3px 8px; border-radius:6px;">🔒 Auto-Kira (Rujuk Standard)</span>`}
+              </div>
             </div>
-            
+
             <div class="table-responsive" style="overflow-x:hidden;">
-              <table class="table-jsu-compact">
-                <thead>
-                  <tr class="th-navy-main">
-                    <th rowspan="3" style="text-align:left; width:195px; padding-left:6px !important;">WORK ACTIVITIES (WA)</th>
-                    <th rowspan="3" style="width:38px;">BIL.</th>
-                    <th colspan="3">ARAS KESUKARAN</th>
-                    <th colspan="9">PENILAIAN PENGETAHUAN (KETERAMPILAN)</th>
-                    <th colspan="2" style="background:#172554; color:white;">PRESTASI</th>
-                  </tr>
-                  <tr>
-                    <th rowspan="2" style="background:#334155; color:white; width:34px; font-size:0.65rem;">R (50%)</th>
-                    <th rowspan="2" style="background:#334155; color:white; width:34px; font-size:0.65rem;">S (30%)</th>
-                    <th rowspan="2" style="background:#334155; color:white; width:34px; font-size:0.65rem;">T (20%)</th>
-                    <th colspan="3" style="background:#d97706; color:white; font-size:0.68rem;">PROSEDUR</th>
-                    <th colspan="3" style="background:#be185d; color:white; font-size:0.68rem;">FAKTA / TEORI</th>
-                    <th colspan="3" style="background:#6d28d9; color:white; font-size:0.68rem;">SIKAP / KESELAMATAN</th>
-                    <th rowspan="2" style="width:36px; font-size:0.65rem; background:#1e3a8a;">P1</th>
-                    <th rowspan="2" style="width:36px; font-size:0.65rem; background:#1e3a8a;">P2</th>
-                  </tr>
-                  <tr style="background:#1e293b; color:white; font-size:0.65rem;">
-                    <th style="width:42px;">R</th><th style="width:42px;">S</th><th style="width:42px;">T</th>
-                    <th style="width:42px;">R</th><th style="width:42px;">S</th><th style="width:42px;">T</th>
-                    <th style="width:42px;">R</th><th style="width:42px;">S</th><th style="width:42px;">T</th>
-                  </tr>
-                </thead>
-                <tbody id="jsu-rows-${cuIdx}"></tbody>
-                <tfoot>
-                  <tr style="background:#fef08a; font-weight:800; color:#854d0e;">
-                    <td style="text-align:right; padding-right:6px !important;">JUMLAH:</td>
-                    <td id="jsu-sum-q-${cuIdx}">${tgt}</td>
-                    <td id="jsu-sum-r-${cuIdx}">0</td>
-                    <td id="jsu-sum-s-${cuIdx}">0</td>
-                    <td id="jsu-sum-t-${cuIdx}">0</td>
-                    <td colspan="3" style="background:#fed7aa;" id="jsu-sum-pros-${cuIdx}">0</td>
-                    <td colspan="3" style="background:#fbcfe8;" id="jsu-sum-fak-${cuIdx}">0</td>
-                    <td colspan="3" style="background:#ddd6fe;" id="jsu-sum-sik-${cuIdx}">0</td>
-                    <td id="jsu-sum-perf1-${cuIdx}">0</td>
-                    <td id="jsu-sum-perf2-${cuIdx}">0</td>
-                  </tr>
-                  <tr style="background:#bbf7d0; font-weight:800; color:#14532d; font-size:0.7rem;">
-                    <td colspan="2">TEMPOH PENILAIAN:</td>
-                    <td colspan="12">60 MINIT (PENGETAHUAN OBJEKTIF)</td>
-                    <td colspan="2">3 JAM (PRESTASI)</td>
-                  </tr>
-                </tfoot>
-              </table>
+              <table class="table-jsu-compact" id="jsu-table-${cuIdx}"></table>
             </div>
 
             <div style="margin-top:16px; padding-top:14px; border-top:2px dashed #cbd5e1;">
@@ -1446,10 +1895,10 @@
                 </div>
               ` : `
                 <div style="font-weight:800; color:#0d9488; font-size:0.8rem; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
-                  <span>📝 BAHAGIAN B: PENILAIAN STANDARD (SUBJEKTIF: STRUKTUR & ESEI)</span>
+                  <span>📝 BAHAGIAN B: PENILAIAN STANDARD (SUBJEKTIF: STRUKTUR &amp; ESEI)</span>
                   <span style="font-size:0.7rem; color:#0f766e; font-weight:700;">Syarat: Sub-soalan mesti merangkumi ketiga-tiga Aras (R, S, T)</span>
                 </div>
-                
+
                 <div class="table-responsive" style="overflow-x:hidden;">
                   <table class="table-jsu-compact">
                     <thead>
@@ -1480,12 +1929,13 @@
 
           </div>
         `;
-        cont.appendChild(card); 
-        renderJsuTableRows(cu, cuIdx, waList, qPW);
+        cont.appendChild(card);
+        renderJsuSectionA(cu, cuIdx, rows, mult);
         if (isLanjutan) {
-          renderJsuSubjRows(cu, cuIdx, waList, showStruktur1, showStruktur2, showEsei);
+          renderJsuSubjRows(cu, cuIdx, rows, showStruktur1, showStruktur2, showEsei);
         }
       });
+
       runAuditCheck();
     }
 
@@ -1500,128 +1950,415 @@
       renderJsuTab();
     }
 
-    function renderJsuTableRows(cu, cI, wL, qPW) {
-      const tb = document.getElementById(`jsu-rows-${cI}`); if (!tb) return; tb.innerHTML = '';
-      let tQ=0, tR=0, tS=0, tT=0, tPr=0, tFk=0, tSk=0, tPf1=0, tPf2=0;
-      
-      wL.forEach((w, wI) => {
-        let q = qPW[wI] || 4, r = Math.round(q*0.5), s = Math.round(q*0.3), t = Math.max(0, q-r-s);
-        let kP = `${cu.code}_${wI}`;
+    /**
+     * Mengira pecahan R, S, T bagi setiap komponen Keterampilan untuk mod JSU Individu (x2)
+     * berdasarkan nilai Keterampilan (Prosedur, Fakta/Teori, Sikap/Keselamatan) dari JSU Standard,
+     * nisbah Aras Kesukaran (R, S, T) baris WA, dan baki (Sikap = baki daripada Prosedur & Fakta).
+     */
+    function computeIndividuKeterampilanRst(row, ketBase) {
+      const qBase = Math.max(1, row.q);
+      const rTarget = ketBase.pros * 2;
+      const sTarget = ketBase.fak * 2;
+      const tTarget = ketBase.sik * 2;
 
-        let splitR = getDomainSplit(r, true);
-        let splitS = getDomainSplit(s, true);
-        let splitT = getDomainSplit(t, false);
+      const calcComponent = (compTotal) => {
+        if (compTotal <= 0) return { r: 0, s: 0, t: 0 };
+        const rawR = (compTotal * row.r) / qBase;
+        const rawS = (compTotal * row.s) / qBase;
+        const rawT = (compTotal * row.t) / qBase;
 
-        let pR = jsuEdits[`${kP}_pR`] ?? splitR.p;
-        let fR = jsuEdits[`${kP}_fR`] ?? splitR.f;
-        let sR = jsuEdits[`${kP}_sR`] ?? splitR.s;
+        let r = Math.round(rawR);
+        let s = Math.round(rawS);
+        let t = compTotal - r - s;
 
-        let pS = jsuEdits[`${kP}_pS`] ?? splitS.p;
-        let fS = jsuEdits[`${kP}_fS`] ?? splitS.f;
-        let sS = jsuEdits[`${kP}_sS`] ?? splitS.s;
+        if (t < 0) {
+          if (s >= Math.abs(t)) {
+            s += t;
+            t = 0;
+          } else if (r >= Math.abs(t)) {
+            r += t;
+            t = 0;
+          } else {
+            t = 0;
+          }
+        }
 
-        let pT = jsuEdits[`${kP}_pT`] ?? splitT.p;
-        let fT = jsuEdits[`${kP}_fT`] ?? splitT.f;
-        let sT = jsuEdits[`${kP}_sT`] ?? splitT.s;
+        let diff = compTotal - (r + s + t);
+        let guard = 0;
+        while (diff !== 0 && guard < 50) {
+          guard++;
+          if (diff > 0) {
+            const order = [
+              { k: 'r', w: row.r },
+              { k: 's', w: row.s },
+              { k: 't', w: row.t }
+            ].sort((a, b) => b.w - a.w);
+            const pick = order[0].k;
+            if (pick === 'r') r++;
+            else if (pick === 's') s++;
+            else t++;
+            diff--;
+          } else {
+            if (t > 0) { t--; diff++; }
+            else if (s > 0) { s--; diff++; }
+            else if (r > 0) { r--; diff++; }
+            else break;
+          }
+        }
 
-        let curR = pR + fR + sR;
-        let curS = pS + fS + sS;
-        let curT = pT + fT + sT;
+        return { r, s, t };
+      };
 
-        tQ += (curR + curS + curT);
-        tR += curR; tS += curS; tT += curT;
-        tPr += (pR + pS + pT); tFk += (fR + fS + fT); tSk += (sR + sS + sT);
+      const pros = calcComponent(rTarget);
+      const fak  = calcComponent(sTarget);
 
-        let isTck1 = jsuPerformanceTicks[`${kP}_p1`] ?? true; if (isTck1) tPf1++;
-        let isTck2 = jsuPerformanceTicks[`${kP}_p2`] ?? true; if (isTck2) tPf2++;
+      // Sikap / Keselamatan mengambil baki daripada Prosedur dan Fakta (mengikut rujukan Excel)
+      const sikap = {
+        r: Math.max(0, (row.r * 2) - pros.r - fak.r),
+        s: Math.max(0, (row.s * 2) - pros.s - fak.s),
+        t: Math.max(0, (row.t * 2) - pros.t - fak.t)
+      };
 
-        let bgR = curR === r ? '#f1f5f9' : (curR < r ? '#fee2e2' : '#fca5a5');
-        let colR = curR === r ? '#1e293b' : '#b91c1c';
-        let bgS = curS === s ? '#f1f5f9' : (curS < s ? '#fee2e2' : '#fca5a5');
-        let colS = curS === s ? '#1e293b' : '#b91c1c';
-        let bgT = curT === t ? '#f1f5f9' : (curT < t ? '#fee2e2' : '#fca5a5');
-        let colT = curT === t ? '#1e293b' : '#b91c1c';
+      return {
+        pros,
+        fak,
+        sikap,
+        sumR: pros.r + fak.r + sikap.r,
+        sumS: pros.s + fak.s + sikap.s,
+        sumT: pros.t + fak.t + sikap.t
+      };
+    }
 
-        tb.innerHTML += `
-          <tr>
-            <td style="text-align:left; font-weight:600; padding-left:6px !important;"><span class="code-badge code-badge-blue">CU${cI+1}-WA${wI+1}</span> ${w.namaWa}</td>
-            <td style="font-weight:800; background:#f8fafc;">${curR + curS + curT}</td>
-            <td style="background:${bgR}; color:${colR}; font-weight:800;">${curR}/${r}</td>
-            <td style="background:${bgS}; color:${colS}; font-weight:800;">${curS}/${s}</td>
-            <td style="background:${bgT}; color:${colT}; font-weight:800;">${curT}/${t}</td>
-            <td>${renderJsuCell(kP, 'pR', pR, curR >= r)}</td>
-            <td>${renderJsuCell(kP, 'pS', pS, curS >= s)}</td>
-            <td>${renderJsuCell(kP, 'pT', pT, curT >= t)}</td>
-            <td>${renderJsuCell(kP, 'fR', fR, curR >= r)}</td>
-            <td>${renderJsuCell(kP, 'fS', fS, curS >= s)}</td>
-            <td>${renderJsuCell(kP, 'fT', fT, curT >= t)}</td>
-            <td>${renderJsuCell(kP, 'sR', sR, curR >= r)}</td>
-            <td>${renderJsuCell(kP, 'sS', sS, curS >= s)}</td>
-            <td>${renderJsuCell(kP, 'sT', sT, curT >= t)}</td>
-            <td><input type="checkbox" ${isTck1?'checked':''} onchange="onJsuPerfCheck('${kP}_p1', this.checked)" style="cursor:pointer; transform:scale(1.1);"></td>
-            <td><input type="checkbox" ${isTck2?'checked':''} onchange="onJsuPerfCheck('${kP}_p2', this.checked)" style="cursor:pointer; transform:scale(1.1);"></td>
-          </tr>
+    function renderJsuSectionA(cu, cI, rows, mult) {
+      const tbl = document.getElementById(`jsu-table-${cI}`);
+      if (!tbl) return;
+
+      if (mult === 1) {
+        // JSU STANDARD (boleh laras +/- pada Keterampilan)
+        let sumW = 0, sumBil = 0, sumR = 0, sumS = 0, sumT = 0;
+        let sumPros = 0, sumFak = 0, sumSik = 0, sumKet = 0, sumPerf = 0;
+        let bodyHtml = '';
+
+        rows.forEach((row) => {
+          const ketBase = getJsuKetForRow(cu.code, row);
+          const isMatch = ketBase.total === row.q;
+          const diff = ketBase.total - row.q;
+          const bilBg = isMatch ? '#dcfce7' : '#fee2e2';
+          const bilCol = isMatch ? '#166534' : '#991b1b';
+          const bilTag = isMatch ? '✓ OK (Ket=Bil)' : `⚠ Beza ${diff > 0 ? '+' : ''}${diff}`;
+
+          const kP = `${cu.code}_${row.waIdx}`;
+          const isPerfChecked = jsuPerformanceTicks[`${kP}_perf`] ?? true;
+          if (isPerfChecked) sumPerf++;
+
+          sumW += row.weightPct;
+          sumBil += row.q;
+          sumR += row.r;
+          sumS += row.s;
+          sumT += row.t;
+          sumPros += ketBase.pros;
+          sumFak += ketBase.fak;
+          sumSik += ketBase.sik;
+          sumKet += ketBase.total;
+
+          bodyHtml += `
+            <tr>
+              <td style="text-align:left; font-weight:600; padding:5px 6px !important;"><span class="code-badge code-badge-blue">CU${cI+1}-WA${row.waIdx+1}</span> ${row.namaWa}</td>
+              <td style="font-weight:700;">${row.weightPct}%</td>
+              <td style="background:${bilBg}; color:${bilCol}; font-weight:800;">
+                ${row.q}
+                <span class="jsu-bil-badge">${bilTag}</span>
+              </td>
+              <td style="font-weight:700; background:#f8fafc;">${row.r}</td>
+              <td style="font-weight:700; background:#f8fafc;">${row.s}</td>
+              <td style="font-weight:700; background:#f8fafc;">${row.t}</td>
+              <td>${renderJsuKetStepper(cu.code, row.waIdx, 'pros', ketBase.pros, ketBase.pros, row.q)}</td>
+              <td>${renderJsuKetStepper(cu.code, row.waIdx, 'fak',  ketBase.fak,  ketBase.fak,  row.q)}</td>
+              <td>${renderJsuKetStepper(cu.code, row.waIdx, 'sik',  ketBase.sik,  ketBase.sik,  row.q)}</td>
+              <td>
+                <input type="checkbox" ${isPerfChecked ? 'checked' : ''} onchange="onJsuSinglePerfCheck('${cu.code}', ${row.waIdx}, this.checked)" style="cursor:pointer; transform:scale(1.15);" title="Penilaian Prestasi">
+              </td>
+            </tr>
+          `;
+        });
+
+        tbl.classList.add('jsu-std-fixed');
+        tbl.classList.remove('jsu-ind-fixed');
+
+        const allKetBalanced = sumKet === sumBil;
+        tbl.innerHTML = `
+          <colgroup>
+            <col style="width:27%;">
+            <col style="width:6%;">
+            <col style="width:8%;">
+            <col style="width:4.5%;">
+            <col style="width:4.5%;">
+            <col style="width:4.5%;">
+            <col style="width:13.5%;">
+            <col style="width:13.5%;">
+            <col style="width:13.5%;">
+            <col style="width:6%;">
+          </colgroup>
+          <thead>
+            <tr class="th-navy-main">
+              <th rowspan="2" style="text-align:left; padding-left:6px !important;">WORK ACTIVITIES (WA)</th>
+              <th rowspan="2">WEIGHT</th>
+              <th rowspan="2">BIL.<br>SOALAN</th>
+              <th colspan="3">ARAS KESUKARAN</th>
+              <th colspan="3" style="background:#047857; color:white;">KETERAMPILAN (DEFAULT = R/S/T)</th>
+              <th rowspan="2" style="background:#172554; color:white; font-size:0.65rem;">PENILAIAN<br>PRESTASI</th>
+            </tr>
+            <tr style="background:#1e293b; color:white; font-size:0.65rem;">
+              <th>R (50%)</th>
+              <th>S (30%)</th>
+              <th>T (20%)</th>
+              <th style="background:#d97706; color:white;">Prosedur</th>
+              <th style="background:#be185d; color:white;">Fakta/Teori</th>
+              <th style="background:#6d28d9; color:white;">Sikap/Kesel.</th>
+            </tr>
+          </thead>
+          <tbody>${bodyHtml}</tbody>
+          <tfoot>
+            <tr style="background:#fef08a; font-weight:800; color:#854d0e;">
+              <td style="text-align:right; padding-right:6px !important;">JUMLAH:</td>
+              <td>${sumW}%</td>
+              <td style="background:${allKetBalanced ? '#bbf7d0' : '#fecaca'}; color:${allKetBalanced ? '#14532d' : '#991b1b'}; font-weight:800;">
+                ${sumBil}
+                <span class="jsu-bil-badge">${allKetBalanced ? `Ket=${sumKet} ✓` : `Ket=${sumKet} ⚠`}</span>
+              </td>
+              <td>${sumR}</td>
+              <td>${sumS}</td>
+              <td>${sumT}</td>
+              <td style="background:#fed7aa; color:#7c2d12;">${sumPros}</td>
+              <td style="background:#fbcfe8; color:#831843;">${sumFak}</td>
+              <td style="background:#ddd6fe; color:#4c1d95;">${sumSik}</td>
+              <td>${sumPerf}</td>
+            </tr>
+            <tr style="background:#bbf7d0; font-weight:800; color:#14532d; font-size:0.7rem;">
+              <td colspan="2">TEMPOH PENILAIAN:</td>
+              <td colspan="6">60 MINIT (PENGETAHUAN OBJEKTIF)</td>
+              <td colspan="2">3 JAM (PRESTASI)</td>
+            </tr>
+          </tfoot>
         `;
+      } else {
+        // JSU INDIVIDU (x2) — Auto-kira R, S, T bagi setiap komponen Keterampilan (tidak boleh laras manual)
+        let sumW = 0, sumBil = 0, sumR = 0, sumS = 0, sumT = 0;
+        let sumPR = 0, sumPS = 0, sumPT = 0;
+        let sumFR = 0, sumFS = 0, sumFT = 0;
+        let sumSR = 0, sumSS = 0, sumST = 0;
+        let sumPerf = 0;
+        let bodyHtml = '';
+
+        rows.forEach((row) => {
+          const q2 = row.q * 2;
+          const r2 = row.r * 2;
+          const s2 = row.s * 2;
+          const t2 = row.t * 2;
+
+          const ketBase = getJsuKetForRow(cu.code, row);
+          const rst = computeIndividuKeterampilanRst(row, ketBase);
+          const rowKetTotal = rst.pros.r + rst.pros.s + rst.pros.t +
+                              rst.fak.r  + rst.fak.s  + rst.fak.t  +
+                              rst.sikap.r + rst.sikap.s + rst.sikap.t;
+
+          const isMatch = rowKetTotal === q2;
+          const diff = rowKetTotal - q2;
+          const bilBg = isMatch ? '#dcfce7' : '#fee2e2';
+          const bilCol = isMatch ? '#166534' : '#991b1b';
+          const bilTag = isMatch ? '✓ OK (9sel=Bil)' : `⚠ Beza ${diff > 0 ? '+' : ''}${diff}`;
+
+          const kP = `${cu.code}_${row.waIdx}`;
+          const isPerfChecked = jsuPerformanceTicks[`${kP}_perf`] ?? true;
+          if (isPerfChecked) sumPerf++;
+
+          sumW += row.weightPct;
+          sumBil += q2;
+          sumR += r2;
+          sumS += s2;
+          sumT += t2;
+
+          sumPR += rst.pros.r; sumPS += rst.pros.s; sumPT += rst.pros.t;
+          sumFR += rst.fak.r;  sumFS += rst.fak.s;  sumFT += rst.fak.t;
+          sumSR += rst.sikap.r; sumSS += rst.sikap.s; sumST += rst.sikap.t;
+
+          bodyHtml += `
+            <tr>
+              <td style="text-align:left; font-weight:600; padding:5px 6px !important;"><span class="code-badge code-badge-blue">CU${cI+1}-WA${row.waIdx+1}</span> ${row.namaWa}</td>
+              <td style="font-weight:700;">${row.weightPct}%</td>
+              <td style="background:${bilBg}; color:${bilCol}; font-weight:800;">
+                ${q2}
+                <span class="jsu-bil-badge">${bilTag}</span>
+              </td>
+              <td style="font-weight:700; background:#f8fafc;">${r2}</td>
+              <td style="font-weight:700; background:#f8fafc;">${s2}</td>
+              <td style="font-weight:700; background:#f8fafc;">${t2}</td>
+              <td style="font-weight:700; background:#fffbeb;">${rst.pros.r}</td>
+              <td style="font-weight:700; background:#fffbeb;">${rst.pros.s}</td>
+              <td style="font-weight:700; background:#fffbeb;">${rst.pros.t}</td>
+              <td style="font-weight:700; background:#fdf2f8;">${rst.fak.r}</td>
+              <td style="font-weight:700; background:#fdf2f8;">${rst.fak.s}</td>
+              <td style="font-weight:700; background:#fdf2f8;">${rst.fak.t}</td>
+              <td style="font-weight:700; background:#f5f3ff;">${rst.sikap.r}</td>
+              <td style="font-weight:700; background:#f5f3ff;">${rst.sikap.s}</td>
+              <td style="font-weight:700; background:#f5f3ff;">${rst.sikap.t}</td>
+              <td>
+                <input type="checkbox" ${isPerfChecked ? 'checked' : ''} onchange="onJsuSinglePerfCheck('${cu.code}', ${row.waIdx}, this.checked)" style="cursor:pointer; transform:scale(1.15);" title="Penilaian Prestasi">
+              </td>
+            </tr>
+          `;
+        });
+
+        tbl.classList.add('jsu-std-fixed');
+        const totalKetAll = sumPR + sumPS + sumPT + sumFR + sumFS + sumFT + sumSR + sumSS + sumST;
+        const allOk = totalKetAll === sumBil;
+
+        tbl.innerHTML = `
+          <colgroup>
+            <col style="width:24%;">
+            <col style="width:5%;">
+            <col style="width:7%;">
+            <col style="width:3.5%;">
+            <col style="width:3.5%;">
+            <col style="width:3.5%;">
+            <col style="width:5.5%;">
+            <col style="width:5.5%;">
+            <col style="width:5.5%;">
+            <col style="width:5.5%;">
+            <col style="width:5.5%;">
+            <col style="width:5.5%;">
+            <col style="width:5.5%;">
+            <col style="width:5.5%;">
+            <col style="width:5.5%;">
+            <col style="width:4.5%;">
+          </colgroup>
+          <thead>
+            <tr class="th-navy-main">
+              <th rowspan="3" style="text-align:left; width:195px; padding-left:6px !important;">WORK ACTIVITIES (WA)</th>
+              <th rowspan="3" style="width:38px;">WEIGHT</th>
+              <th rowspan="3" style="width:62px;">BIL.<br>SOALAN<br>(x2)</th>
+              <th colspan="3">ARAS KESUKARAN (x2)</th>
+              <th colspan="9" style="background:#047857; color:white;">KETERAMPILAN (RST AUTO-KIRA)</th>
+              <th rowspan="3" style="width:46px; background:#172554; color:white; font-size:0.62rem;">PENILAIAN<br>PRESTASI</th>
+            </tr>
+            <tr style="font-size:0.65rem;">
+              <th rowspan="2" style="background:#334155; color:white; width:30px;">R</th>
+              <th rowspan="2" style="background:#334155; color:white; width:30px;">S</th>
+              <th rowspan="2" style="background:#334155; color:white; width:30px;">T</th>
+              <th colspan="3" style="background:#d97706; color:white;">PROSEDUR</th>
+              <th colspan="3" style="background:#be185d; color:white;">FAKTA / TEORI</th>
+              <th colspan="3" style="background:#6d28d9; color:white;">SIKAP (BAKI)</th>
+            </tr>
+            <tr style="background:#1e293b; color:white; font-size:0.62rem;">
+              <th style="width:28px;">R</th><th style="width:28px;">S</th><th style="width:28px;">T</th>
+              <th style="width:28px;">R</th><th style="width:28px;">S</th><th style="width:28px;">T</th>
+              <th style="width:28px;">R</th><th style="width:28px;">S</th><th style="width:28px;">T</th>
+            </tr>
+          </thead>
+          <tbody>${bodyHtml}</tbody>
+          <tfoot>
+            <tr style="background:#fef08a; font-weight:800; color:#854d0e;">
+              <td style="text-align:right; padding-right:6px !important;">JUMLAH:</td>
+              <td>${sumW}%</td>
+              <td style="background:${allOk ? '#bbf7d0' : '#fecaca'}; color:${allOk ? '#14532d' : '#991b1b'}; font-weight:800;">
+                ${sumBil}
+                <span class="jsu-bil-badge">${allOk ? `Ket=${totalKetAll} ✓` : `Ket=${totalKetAll} ⚠`}</span>
+              </td>
+              <td>${sumR}</td>
+              <td>${sumS}</td>
+              <td>${sumT}</td>
+              <td style="background:#fed7aa;">${sumPR}</td>
+              <td style="background:#fed7aa;">${sumPS}</td>
+              <td style="background:#fed7aa;">${sumPT}</td>
+              <td style="background:#fbcfe8;">${sumFR}</td>
+              <td style="background:#fbcfe8;">${sumFS}</td>
+              <td style="background:#fbcfe8;">${sumFT}</td>
+              <td style="background:#ddd6fe;">${sumSR}</td>
+              <td style="background:#ddd6fe;">${sumSS}</td>
+              <td style="background:#ddd6fe;">${sumST}</td>
+              <td>${sumPerf}</td>
+            </tr>
+            <tr style="background:#bbf7d0; font-weight:800; color:#14532d; font-size:0.7rem;">
+              <td colspan="2">TEMPOH PENILAIAN:</td>
+              <td colspan="13">60 MINIT (PENGETAHUAN OBJEKTIF — INDIVIDU x2)</td>
+              <td>3 JAM</td>
+            </tr>
+          </tfoot>
+        `;
+      }
+    }
+
+    function renderJsuKetStepper(cuCode, waIdx, field, baseVal, dispVal, maxBaseLimit) {
+      const key = `${cuCode}_${waIdx}_${field}`;
+      const isMin = dispVal <= 0;
+      const isMax = dispVal >= maxBaseLimit;
+      return `
+        <div class="jsu-stepper-widget ${dispVal > 0 ? 'has-value' : ''}">
+          <button type="button" class="btn-step-jsu no-print" ${isMin ? 'disabled' : ''} onclick="stepJsuKet('${key}', ${baseVal}, -1, ${maxBaseLimit})">−</button>
+          <span class="step-display-jsu">${dispVal}</span>
+          <button type="button" class="btn-step-jsu no-print" ${isMax ? 'disabled' : ''} onclick="stepJsuKet('${key}', ${baseVal}, 1, ${maxBaseLimit})">+</button>
+        </div>
+      `;
+    }
+
+    function stepJsuKet(key, baseVal, delta, maxBaseLimit) {
+      const current = jsuKetEdits[key] ?? baseVal;
+      const next = current + delta;
+      if (next < 0) return;
+      if (delta > 0 && next > maxBaseLimit) return;
+      jsuKetEdits[key] = next;
+      renderJsuTab();
+    }
+
+    function resetCuJsuKet(cuCode) {
+      Object.keys(jsuKetEdits).forEach((k) => {
+        if (k.startsWith(cuCode + "_")) delete jsuKetEdits[k];
       });
-
-      document.getElementById(`jsu-sum-q-${cI}`).innerText = tQ; 
-      document.getElementById(`jsu-sum-r-${cI}`).innerText = tR; 
-      document.getElementById(`jsu-sum-s-${cI}`).innerText = tS; 
-      document.getElementById(`jsu-sum-t-${cI}`).innerText = tT;
-      document.getElementById(`jsu-sum-pros-${cI}`).innerText = tPr; 
-      document.getElementById(`jsu-sum-fak-${cI}`).innerText = tFk; 
-      document.getElementById(`jsu-sum-sik-${cI}`).innerText = tSk; 
-      document.getElementById(`jsu-sum-perf1-${cI}`).innerText = tPf1;
-      document.getElementById(`jsu-sum-perf2-${cI}`).innerText = tPf2;
+      renderJsuTab();
     }
 
-    function renderJsuCell(kP, f, v, isMaxLimit) {
-      let isMin = v <= 0;
-      return `<div class="jsu-stepper-widget ${v>0?'has-value':''}">
-        <button class="btn-step-jsu no-print" ${isMin?'disabled':''} onclick="stepJsuVal('${kP}_${f}', -1)">−</button>
-        <span class="step-display-jsu">${v}</span>
-        <button class="btn-step-jsu no-print" ${isMaxLimit?'disabled':''} onclick="stepJsuVal('${kP}_${f}', 1)">+</button>
-      </div>`;
+    function onJsuSinglePerfCheck(cuCode, waIdx, checked) {
+      jsuPerformanceTicks[`${cuCode}_${waIdx}_perf`] = checked;
+      renderJsuTab();
     }
 
-    function stepJsuVal(k, d) { jsuEdits[k] = Math.max(0, (jsuEdits[k]??0)+d); renderJsuTab(); }
-    function onJsuPerfCheck(k, c) { jsuPerformanceTicks[k] = c; renderJsuTab(); }
+    function renderJsuSubjRows(cu, cI, rows, showS1, showS2, showEsei) {
+      const tb = document.getElementById(`jsu-subj-rows-${cI}`);
+      if (!tb) return;
+      tb.innerHTML = '';
 
-    function renderJsuSubjRows(cu, cI, wL, showS1, showS2, showEsei) {
-      const tb = document.getElementById(`jsu-subj-rows-${cI}`); if (!tb) return; tb.innerHTML = '';
-      
       let s1Levels = { a: '', b: '', c: '', d: '' };
       let s2Levels = { a: '', b: '', c: '', d: '' };
       let eseiCount = 0;
 
       if (!jsuSubjSelections[`${cu.code}_s1_a`]) {
         jsuSubjSelections[`${cu.code}_s1_a_0`] = 'R';
-        jsuSubjSelections[`${cu.code}_s1_b_${Math.min(1, wL.length-1)}`] = 'S';
-        jsuSubjSelections[`${cu.code}_s1_c_${Math.min(2, wL.length-1)}`] = 'S';
-        jsuSubjSelections[`${cu.code}_s1_d_${Math.min(3, wL.length-1)}`] = 'T';
+        jsuSubjSelections[`${cu.code}_s1_b_${Math.min(1, rows.length - 1)}`] = 'S';
+        jsuSubjSelections[`${cu.code}_s1_c_${Math.min(2, rows.length - 1)}`] = 'S';
+        jsuSubjSelections[`${cu.code}_s1_d_${Math.min(3, rows.length - 1)}`] = 'T';
         if (showS2) {
           jsuSubjSelections[`${cu.code}_s2_a_0`] = 'R';
-          jsuSubjSelections[`${cu.code}_s2_b_${Math.min(1, wL.length-1)}`] = 'S';
-          jsuSubjSelections[`${cu.code}_s2_c_${Math.min(2, wL.length-1)}`] = 'S';
-          jsuSubjSelections[`${cu.code}_s2_d_${Math.min(3, wL.length-1)}`] = 'T';
+          jsuSubjSelections[`${cu.code}_s2_b_${Math.min(1, rows.length - 1)}`] = 'S';
+          jsuSubjSelections[`${cu.code}_s2_c_${Math.min(2, rows.length - 1)}`] = 'S';
+          jsuSubjSelections[`${cu.code}_s2_d_${Math.min(3, rows.length - 1)}`] = 'T';
         }
         if (showEsei) {
-          jsuSubjSelections[`${cu.code}_esei_${wL.length-1}`] = true;
+          jsuSubjSelections[`${cu.code}_esei_${rows.length - 1}`] = true;
         }
       }
 
-      wL.forEach((w, wI) => {
-        let wp = waCalculatedHours[`${cu.code}_${wI}`]?.weightage ?? Math.round(100/wL.length);
-        let tr = document.createElement('tr');
-        
+      rows.forEach((row, wI) => {
+        const wp = waCalculatedHours[`${cu.code}_${wI}`]?.weightage ?? row.weightPct ?? Math.round(100 / rows.length);
+        const tr = document.createElement('tr');
+
         let html = `
-          <td style="text-align:left; font-weight:600; padding-left:6px !important;"><span class="code-badge code-badge-blue">CU${cI+1}-WA${wI+1}</span> ${w.namaWa}</td>
+          <td style="text-align:left; font-weight:600; padding-left:6px !important;"><span class="code-badge code-badge-blue">CU${cI+1}-WA${wI+1}</span> ${row.namaWa}</td>
           <td style="font-weight:700;">${wp}%</td>
         `;
 
         if (showS1) {
           ['a', 'b', 'c', 'd'].forEach(sub => {
-            let val = jsuSubjSelections[`${cu.code}_s1_${sub}_${wI}`] || '';
+            const val = jsuSubjSelections[`${cu.code}_s1_${sub}_${wI}`] || '';
             if (val) s1Levels[sub] = val;
             html += `<td>${renderSubjSelect(cu.code, 's1', sub, wI, val)}</td>`;
           });
@@ -1629,16 +2366,16 @@
 
         if (showS2) {
           ['a', 'b', 'c', 'd'].forEach(sub => {
-            let val = jsuSubjSelections[`${cu.code}_s2_${sub}_${wI}`] || '';
+            const val = jsuSubjSelections[`${cu.code}_s2_${sub}_${wI}`] || '';
             if (val) s2Levels[sub] = val;
             html += `<td>${renderSubjSelect(cu.code, 's2', sub, wI, val)}</td>`;
           });
         }
 
         if (showEsei) {
-          let isEsei = jsuSubjSelections[`${cu.code}_esei_${wI}`] ?? false;
+          const isEsei = jsuSubjSelections[`${cu.code}_esei_${wI}`] ?? false;
           if (isEsei) eseiCount++;
-          html += `<td><input type="checkbox" ${isEsei?'checked':''} onchange="onSubjEseiChange('${cu.code}', ${wI}, this.checked)" style="cursor:pointer; transform:scale(1.15);"></td>`;
+          html += `<td><input type="checkbox" ${isEsei ? 'checked' : ''} onchange="onSubjEseiChange('${cu.code}', ${wI}, this.checked)" style="cursor:pointer; transform:scale(1.15);"></td>`;
         }
 
         tr.innerHTML = html;
@@ -1648,31 +2385,31 @@
       const statusRow = document.getElementById(`jsu-subj-status-row-${cI}`);
       if (statusRow) {
         let statusHtml = `<td colspan="2" style="text-align:right; font-weight:800; color:#334155; padding-right:6px !important;">STATUS PENJAMINAN KUALITI :</td>`;
-        
+
         if (showS1) {
-          let s1Vals = Object.values(s1Levels).filter(v => v !== '');
-          let hasR = s1Vals.includes('R'), hasS = s1Vals.includes('S'), hasT = s1Vals.includes('T');
-          let isComplete = s1Vals.length === 4 && hasR && hasS && hasT;
-          let color = isComplete ? '#15803d' : '#b91c1c';
-          let bg = isComplete ? '#dcfce7' : '#fee2e2';
-          let txt = isComplete ? `✔ Lengkap (R,S,T)` : `⚠ ${s1Vals.length}/4 Sub (${!hasR?'Tiada R ':''}${!hasS?'Tiada S ':''}${!hasT?'Tiada T':''})`;
+          const s1Vals = Object.values(s1Levels).filter(v => v !== '');
+          const hasR = s1Vals.includes('R'), hasS = s1Vals.includes('S'), hasT = s1Vals.includes('T');
+          const isComplete = s1Vals.length === 4 && hasR && hasS && hasT;
+          const color = isComplete ? '#15803d' : '#b91c1c';
+          const bg = isComplete ? '#dcfce7' : '#fee2e2';
+          const txt = isComplete ? `✔ Lengkap (R,S,T)` : `⚠ ${s1Vals.length}/4 Sub (${!hasR ? 'Tiada R ' : ''}${!hasS ? 'Tiada S ' : ''}${!hasT ? 'Tiada T' : ''})`;
           statusHtml += `<td colspan="4" style="background:${bg}; color:${color}; font-size:0.7rem; font-weight:800;">${txt}</td>`;
         }
 
         if (showS2) {
-          let s2Vals = Object.values(s2Levels).filter(v => v !== '');
-          let hasR = s2Vals.includes('R'), hasS = s2Vals.includes('S'), hasT = s2Vals.includes('T');
-          let isComplete = s2Vals.length === 4 && hasR && hasS && hasT;
-          let color = isComplete ? '#15803d' : '#b91c1c';
-          let bg = isComplete ? '#dcfce7' : '#fee2e2';
-          let txt = isComplete ? `✔ Lengkap (R,S,T)` : `⚠ ${s2Vals.length}/4 Sub (${!hasR?'Tiada R ':''}${!hasS?'Tiada S ':''}${!hasT?'Tiada T':''})`;
+          const s2Vals = Object.values(s2Levels).filter(v => v !== '');
+          const hasR = s2Vals.includes('R'), hasS = s2Vals.includes('S'), hasT = s2Vals.includes('T');
+          const isComplete = s2Vals.length === 4 && hasR && hasS && hasT;
+          const color = isComplete ? '#15803d' : '#b91c1c';
+          const bg = isComplete ? '#dcfce7' : '#fee2e2';
+          const txt = isComplete ? `✔ Lengkap (R,S,T)` : `⚠ ${s2Vals.length}/4 Sub (${!hasR ? 'Tiada R ' : ''}${!hasS ? 'Tiada S ' : ''}${!hasT ? 'Tiada T' : ''})`;
           statusHtml += `<td colspan="4" style="background:${bg}; color:${color}; font-size:0.7rem; font-weight:800;">${txt}</td>`;
         }
 
         if (showEsei) {
-          let isComplete = eseiCount > 0;
-          let color = isComplete ? '#15803d' : '#b91c1c';
-          let bg = isComplete ? '#dcfce7' : '#fee2e2';
+          const isComplete = eseiCount > 0;
+          const color = isComplete ? '#15803d' : '#b91c1c';
+          const bg = isComplete ? '#dcfce7' : '#fee2e2';
           statusHtml += `<td style="background:${bg}; color:${color}; font-size:0.7rem; font-weight:800;">${isComplete ? `✔ ${eseiCount} WA` : '⚠ Kosong'}</td>`;
         }
 
@@ -1681,25 +2418,55 @@
     }
 
     function renderSubjSelect(cCode, group, sub, wI, curVal) {
-      return `<select class="subj-select ${curVal?'is-selected':''}" onchange="onSubjSelectChange('${cCode}', '${group}', '${sub}', ${wI}, this.value)"><option value="">-</option><option value="R" ${curVal==='R'?'selected':''}>R</option><option value="S" ${curVal==='S'?'selected':''}>S</option><option value="T" ${curVal==='T'?'selected':''}>T</option></select>`;
+      return `<select class="subj-select ${curVal ? 'is-selected' : ''}" onchange="onSubjSelectChange('${cCode}', '${group}', '${sub}', ${wI}, this.value)"><option value="">-</option><option value="R" ${curVal === 'R' ? 'selected' : ''}>R</option><option value="S" ${curVal === 'S' ? 'selected' : ''}>S</option><option value="T" ${curVal === 'T' ? 'selected' : ''}>T</option></select>`;
     }
 
     function onSubjSelectChange(cCode, group, sub, wI, val) {
-      if (val !== '') { for (let i = 0; i < 20; i++) { if (i !== wI) delete jsuSubjSelections[`${cCode}_${group}_${sub}_${i}`]; } }
-      jsuSubjSelections[`${cCode}_${group}_${sub}_${wI}`] = val; renderJsuTab();
+      if (val !== '') {
+        for (let i = 0; i < 20; i++) {
+          if (i !== wI) delete jsuSubjSelections[`${cCode}_${group}_${sub}_${i}`];
+        }
+      }
+      jsuSubjSelections[`${cCode}_${group}_${sub}_${wI}`] = val;
+      renderJsuTab();
     }
-    function onSubjEseiChange(cCode, wI, checked) { jsuSubjSelections[`${cCode}_esei_${wI}`] = checked; renderJsuTab(); }
 
-    function openPbModal() { const m = document.getElementById('pbModal'); if (m) { document.getElementById('inputModalPbName').value = pbInfo.name; document.getElementById('inputModalPbAddress').value = pbInfo.address; m.classList.add('open'); } }
-    function closePbModal() { const m = document.getElementById('pbModal'); if (m) m.classList.remove('open'); }
-    function savePbInfo() { pbInfo.name = document.getElementById('inputModalPbName').value.trim()||"Pusat Bertauliah"; pbInfo.address = document.getElementById('inputModalPbAddress').value.trim()||"-"; safeSetStorage('jpk_pb_name', pbInfo.name); safeSetStorage('jpk_pb_address', pbInfo.address); updatePrintHeaderDisplay(); closePbModal(); }
+    function onSubjEseiChange(cCode, wI, checked) {
+      jsuSubjSelections[`${cCode}_esei_${wI}`] = checked;
+      renderJsuTab();
+    }
+
+    function openPbModal() {
+      const m = document.getElementById('pbModal');
+      if (m) {
+        document.getElementById('inputModalPbName').value = pbInfo.name;
+        document.getElementById('inputModalPbAddress').value = pbInfo.address;
+        m.classList.add('open');
+      }
+    }
+
+    function closePbModal() {
+      const m = document.getElementById('pbModal');
+      if (m) m.classList.remove('open');
+    }
+
+    function savePbInfo() {
+      pbInfo.name = document.getElementById('inputModalPbName').value.trim() || "Pusat Bertauliah";
+      pbInfo.address = document.getElementById('inputModalPbAddress').value.trim() || "-";
+      safeSetStorage('jpk_pb_name', pbInfo.name);
+      safeSetStorage('jpk_pb_address', pbInfo.address);
+      updatePrintHeaderDisplay();
+      closePbModal();
+    }
 
     function openAuditModal() {
       if (auditErrors.length === 0) return;
       const b = document.getElementById('auditModalBody');
       let html = `<div style="margin-bottom:16px; color:#475569; font-size:0.85rem;">Sistem mengesan <strong>${auditErrors.length}</strong> ketidakseimbangan yang perlu dilaraskan sebelum mencetak:</div>`;
-      auditErrors.forEach((err, i) => {
-        let btnHtml = err.tabId ? `<button onclick="goToTab('${err.tabId}')" style="background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; border-radius:4px; font-size:0.7rem; font-weight:800; padding:2px 8px; cursor:pointer;">Penyelesaian ↗</button>` : '';
+      auditErrors.forEach((err) => {
+        const btnHtml = err.tabId
+          ? `<button type="button" onclick="goToTab('${err.tabId}')" style="background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; border-radius:4px; font-size:0.7rem; font-weight:800; padding:2px 8px; cursor:pointer;">Penyelesaian ↗</button>`
+          : '';
         html += `<div style="padding:10px 14px; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
                   <div>
                     <div style="font-weight:800; font-size:0.75rem; color:#64748b; text-transform:uppercase; margin-bottom:4px;">${err.tab}</div>
@@ -1711,8 +2478,15 @@
       b.innerHTML = html;
       document.getElementById('auditModal').classList.add('open');
     }
-    function closeAuditModal() { document.getElementById('auditModal').classList.remove('open'); }
-    function goToTab(tabId) { closeAuditModal(); switchMainTab(tabId); }
+
+    function closeAuditModal() {
+      document.getElementById('auditModal').classList.remove('open');
+    }
+
+    function goToTab(tabId) {
+      closeAuditModal();
+      switchMainTab(tabId);
+    }
 
     function runAuditCheck() {
       if (!isDataLoaded) return;
@@ -1727,18 +2501,26 @@
       const struct = matrixTahap[status] || matrixTahap["Bermula Tahap 2"];
       const sumKreditBaharu = parseFloat(document.getElementById('sumKreditBaharu')?.innerText) || 0;
       if (sumKreditBaharu !== struct.teras) {
-        auditErrors.push({ tab: "Tab 2 (Penjajaran)", tabId: "tab2Content", msg: `Jumlah Kredit Baharu (${sumKreditBaharu}) tidak sama dengan Sasaran Kredit Teras (${struct.teras}).` });
+        auditErrors.push({
+          tab: "Tab 2 (Penjajaran)",
+          tabId: "tab2Content",
+          msg: `Jumlah Kredit Baharu (${sumKreditBaharu}) tidak sama dengan Sasaran Kredit Teras (${struct.teras}).`
+        });
       }
 
       const cuRows = document.querySelectorAll('#cuTableBody tr.cu-main-row');
-      cuRows.forEach(r => {
+      cuRows.forEach((r) => {
         const cuCode = r.getAttribute('data-cucode');
         const semukaEl = r.querySelector('.cu-jam-semuka');
         if (semukaEl) {
-          const expectedSemuka = parseInt(semukaEl.innerText);
+          const expectedSemuka = parseInt(semukaEl.innerText, 10);
           const waTfootText = document.getElementById(`wa-tfoot-${cuCode}`)?.innerText || "";
           if (waTfootText.includes("kurang lagi") || waTfootText.includes("terlebih")) {
-            auditErrors.push({ tab: "Tab 2 (Penjajaran)", tabId: "tab2Content", msg: `Modul ${cuCode} mempunyai agihan jam WA Bersemuka yang tidak seimbang (Sasaran: ${expectedSemuka} jam).` });
+            auditErrors.push({
+              tab: "Tab 2 (Penjajaran)",
+              tabId: "tab2Content",
+              msg: `Modul ${cuCode} mempunyai agihan jam WA Bersemuka yang tidak seimbang (Sasaran: ${expectedSemuka} jam).`
+            });
           }
         }
       });
@@ -1746,40 +2528,37 @@
       const tblTeori = document.getElementById('matrixTableTeori');
       if (tblTeori) {
         const defCells = tblTeori.querySelectorAll('.matrix-col-jam');
-        defCells.forEach(c => {
+        defCells.forEach((c) => {
           if (c.style.color === 'rgb(185, 28, 28)' || c.style.color === '#b91c1c') {
-             auditErrors.push({ tab: "Tab 3 (Pelan Mengajar)", tabId: "tab3Content", msg: `Terdapat Aktiviti Kerja (WA) yang jam sesi Teori/Amali belum mencukupi sasaran.` });
+            auditErrors.push({
+              tab: "Tab 3 (Pelan Mengajar)",
+              tabId: "tab3Content",
+              msg: `Terdapat Aktiviti Kerja (WA) yang jam sesi Teori/Amali belum mencukupi sasaran.`
+            });
           }
         });
       }
 
-      let allJsuOk = true;
       const isLanjutan = status.includes('Tahap 4') || status.includes('Tahap 5');
       const cuList = filterCoreCuList(dbJajar[pCode] || []);
-      
+
       cuList.forEach((cu, cuIdx) => {
-        let wL = getWaListForCu(pCode, cu.code);
-        wL.forEach((w, wI) => {
-          let kP = `${cu.code}_${wI}`;
-          let pR = jsuEdits[`${kP}_pR`]; let pS = jsuEdits[`${kP}_pS`]; let pT = jsuEdits[`${kP}_pT`];
-          let fR = jsuEdits[`${kP}_fR`]; let fS = jsuEdits[`${kP}_fS`]; let fT = jsuEdits[`${kP}_fT`];
-          let sR = jsuEdits[`${kP}_sR`]; let sS = jsuEdits[`${kP}_sS`]; let sT = jsuEdits[`${kP}_sT`];
-          
-          if (pR !== undefined) {
-            let kr = cuCalculatedCredits[cu.code] !== undefined ? cuCalculatedCredits[cu.code] : 3;
-            let tgt = isLanjutan ? 40 : (kr <= 3 ? 20 : (kr <= 6 ? 30 : 40));
-            let totH = wL.reduce((acc, curr) => acc + (parseFloat(curr.masa) || 8), 0);
-            let qPW = wL.map(wx => Math.max(1, Math.round(((parseFloat(wx.masa) || 8) / totH) * tgt)));
-            let diff = tgt - qPW.reduce((a,b)=>a+b, 0); if (diff !== 0 && qPW.length > 0) qPW[0] += diff;
-            let q = qPW[wI] || 4;
-            let r = Math.round(q*0.5), s = Math.round(q*0.3), t = Math.max(0, q-r-s);
-            
-            if ((pR+fR+sR) !== r || (pS+fS+sS) !== s || (pT+fT+sT) !== t) {
-              allJsuOk = false;
-            }
+        const kr = cuCalculatedCredits[cu.code] !== undefined ? cuCalculatedCredits[cu.code] : (Math.round((cu.asal || 80) / 40) || 3);
+        const { rows } = computeBalancedJsuRows(cu, pCode, kr, isLanjutan);
+        const mode = jsuDisplayMode[cu.code] || 'standard';
+        const mult = mode === 'individu' ? 2 : 1;
+
+        rows.forEach((row) => {
+          const ket = getJsuKetForRow(cu.code, row);
+          if ((ket.total * mult) !== (row.q * mult)) {
+            auditErrors.push({
+              tab: "Tab 4 (JSU)",
+              tabId: "tab4Content",
+              msg: `Modul ${cu.code} (${row.noWa}): Jumlah Keterampilan (${ket.total * mult}) tidak sama dengan Bil. Soalan (${row.q * mult}).`
+            });
           }
         });
-        
+
         if (isLanjutan) {
           const statusRow = document.getElementById(`jsu-subj-status-row-${cuIdx}`);
           if (statusRow && statusRow.innerText.includes("⚠")) {
@@ -1787,9 +2566,6 @@
           }
         }
       });
-      if (!allJsuOk) {
-        auditErrors.push({ tab: "Tab 4 (JSU)", tabId: "tab4Content", msg: `Terdapat WA pada Penilaian Objektif yang belum cukup kuota aras kesukaran.` });
-      }
 
       auditErrors = auditErrors.filter((err, index, self) => index === self.findIndex((e) => e.msg === err.msg));
 
@@ -1806,7 +2582,22 @@
       }
     }
 
-    function resetAllCalculations() { cuPnpSettings={}; waOffsets={}; matrixManualEditsTeori={}; matrixManualEditsAmali={}; combinedPlanTitles={}; jsuEdits={}; jsuSubjSelections={}; document.querySelectorAll('.cu-pelarasan').forEach(s => s.value="0"); calculateAll(); renderTab3All(); renderJsuTab(); }
+    function resetAllCalculations() {
+      cuPnpSettings = {};
+      waOffsets = {};
+      matrixManualEditsTeori = {};
+      matrixManualEditsAmali = {};
+      combinedPlanTitles = {};
+      sessionSplitOverrides = {};
+      jsuKetEdits = {};
+      jsuPerformanceTicks = {};
+      jsuSubjSelections = {};
+      jsuDisplayMode = {};
+      document.querySelectorAll('.cu-pelarasan').forEach(s => s.value = "0");
+      calculateAll();
+      renderTab3All();
+      renderJsuTab();
+    }
   </script>
 </body>
 </html>
