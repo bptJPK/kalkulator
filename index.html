@@ -784,6 +784,125 @@
       throw lastErr;
     }
 
+    // Menormalkan senarai CU untuk sesuatu program daripada pelbagai kunci dataset GAS
+    function extractCuEntriesFromRoot(root, code) {
+      const candidates = [
+        root.jajar && root.jajar[code],
+        root.cuByProgram && root.cuByProgram[code],
+        root.cuMap && root.cuMap[code],
+        root.programCu && root.programCu[code],
+        root.cuList,
+        root.cus,
+        root.cu
+      ];
+
+      let rawCus = [];
+      for (const cand of candidates) {
+        if (Array.isArray(cand) && cand.length > 0) {
+          rawCus = cand;
+          break;
+        }
+        if (cand && typeof cand === 'object' && Array.isArray(cand[code])) {
+          rawCus = cand[code];
+          break;
+        }
+      }
+
+      if (rawCus.length === 0 && root.jajar && typeof root.jajar === 'object') {
+        const matchedKey = Object.keys(root.jajar).find(
+          (k) => String(k).trim().toLowerCase() === String(code).trim().toLowerCase()
+        );
+        if (matchedKey && Array.isArray(root.jajar[matchedKey])) {
+          rawCus = root.jajar[matchedKey];
+        }
+      }
+
+      return rawCus
+        .filter((item) => {
+          if (!item || typeof item !== 'object') return false;
+          const itemProg = String(item.programCode || item.kodProgram || item.codeProgram || item.progCode || '').trim();
+          if (!itemProg) return true;
+          return itemProg.toLowerCase() === String(code).trim().toLowerCase();
+        })
+        .map((cu, idx) => {
+          const cuCode = String(cu.code || cu.kodCu || cu.cuCode || cu.noCu || `CU-${idx + 1}`).trim();
+          const cuName = String(cu.name || cu.namaCu || cu.cuName || cu.title || '-').trim();
+          const asalNum = parseFloat(cu.asal ?? cu.jamAsal ?? cu.jam ?? cu.hours ?? cu.jamLatihan ?? 0);
+          const nestedWa = Array.isArray(cu.waList)
+            ? cu.waList
+            : (Array.isArray(cu.wa) ? cu.wa : (Array.isArray(cu.activities) ? cu.activities : []));
+
+          return {
+            code: cuCode,
+            name: cuName,
+            asal: Number.isFinite(asalNum) ? asalNum : 0,
+            nestedWa
+          };
+        });
+    }
+
+    // Menormalkan senarai WA mengikut program dan CU daripada pelbagai bentuk respons GAS
+    function extractWaMapFromRoot(root, code, cuEntries) {
+      const resultMap = {};
+      const waSources = [
+        root.waData && root.waData[code],
+        root.waByProgram && root.waByProgram[code],
+        root.waMap && root.waMap[code],
+        root.waList,
+        root.was,
+        root.wa
+      ];
+
+      const normalizeWaItem = (w, cuCode, idx) => {
+        if (!w || typeof w !== 'object') return null;
+        const noWa = String(w.noWa || w.kodWa || w.code || w.waCode || `${cuCode}-WA${idx + 1}`).trim();
+        const namaWa = String(w.namaWa || w.aktiviti || w.namaAktiviti || w.name || w.title || `Aktiviti Kerja ${idx + 1}`).trim();
+        const masaNum = parseFloat(w.masa ?? w.jam ?? w.jamAsal ?? w.hours ?? w.duration ?? 8);
+        return {
+          noWa,
+          namaWa,
+          masa: Number.isFinite(masaNum) && masaNum > 0 ? masaNum : 8
+        };
+      };
+
+      cuEntries.forEach((cu) => {
+        if (Array.isArray(cu.nestedWa) && cu.nestedWa.length > 0) {
+          resultMap[cu.code] = cu.nestedWa
+            .map((w, i) => normalizeWaItem(w, cu.code, i))
+            .filter(Boolean);
+        }
+      });
+
+      for (const src of waSources) {
+        if (!src) continue;
+
+        if (Array.isArray(src)) {
+          src.forEach((w, idx) => {
+            if (!w || typeof w !== 'object') return;
+            const wProg = String(w.programCode || w.kodProgram || w.codeProgram || w.progCode || '').trim();
+            if (wProg && wProg.toLowerCase() !== String(code).trim().toLowerCase()) return;
+            const wCu = String(w.cuCode || w.kodCu || w.codeCu || w.noCu || '').trim();
+            if (!wCu) return;
+            if (!resultMap[wCu]) resultMap[wCu] = [];
+            const mapped = normalizeWaItem(w, wCu, resultMap[wCu].length);
+            if (mapped) resultMap[wCu].push(mapped);
+          });
+        } else if (typeof src === 'object') {
+          Object.keys(src).forEach((k) => {
+            const arr = src[k];
+            if (Array.isArray(arr)) {
+              const cleanK = String(k).trim();
+              resultMap[cleanK] = arr
+                .map((w, i) => normalizeWaItem(w, cleanK, i))
+                .filter(Boolean);
+            }
+          });
+        }
+      }
+
+      return resultMap;
+    }
+
     function normalizeDataset(raw) {
       const root = (raw && raw.data && typeof raw.data === 'object' && !Array.isArray(raw.data))
         ? raw.data
@@ -808,8 +927,27 @@
         })
         .filter(Boolean);
 
-      const jajar = (root.jajar && typeof root.jajar === 'object') ? root.jajar : {};
-      const waData = (root.waData && typeof root.waData === 'object') ? root.waData : {};
+      const jajar = {};
+      const waData = {};
+
+      noss.forEach((prog) => {
+        const pCode = prog.code;
+        const cus = extractCuEntriesFromRoot(root, pCode);
+        if (cus.length > 0) {
+          jajar[pCode] = cus;
+          waData[pCode] = extractWaMapFromRoot(root, pCode, cus);
+        }
+      });
+
+      // Fallback jika jajar/waData berbentuk objek terus tanpa padanan noss
+      if (root.jajar && typeof root.jajar === 'object') {
+        Object.keys(root.jajar).forEach((k) => {
+          if (!jajar[k]) {
+            jajar[k] = extractCuEntriesFromRoot(root, k);
+            waData[k] = extractWaMapFromRoot(root, k, jajar[k]);
+          }
+        });
+      }
 
       return { noss, jajar, waData };
     }
@@ -877,7 +1015,7 @@
           inp.disabled = false;
           if (!inp.value) {
             inp.placeholder = dbNoss.length > 0
-              ? `-- Taip & Pilih Kod Program (${dbNoss.length} program) --`
+              ? '-- Taip & Pilih Kod Program --'
               : '-- Tiada data program ditemui --';
           }
         }
@@ -885,7 +1023,7 @@
         const inp = document.getElementById('kodProgram');
         if (inp) {
           inp.disabled = false;
-          inp.placeholder = '-- Sila Taip & Pilih Kod Program --';
+          inp.placeholder = '-- Taip & Pilih Kod Program --';
         }
       }
     }
@@ -1284,13 +1422,18 @@
         }
         waList.forEach((w) => {
           const jam = parseFloat(w.masa) || 8;
+          const jamTeori = Math.max(1, Math.round(jam * 0.3));
+          const jamAmali = Math.max(1, jam - jamTeori);
           html += `
             <tr>
-              <td style="font-weight:600;">${w.noWa} - ${w.namaWa}</td>
-              <td>${w.namaWa} (Teori)</td>
-              <td style="text-align:center; font-weight:700;">${Math.round(jam * 0.4)}</td>
-              <td>${w.namaWa} (Amali)</td>
-              <td style="text-align:center; font-weight:700;">${Math.round(jam * 0.6)}</td>
+              <td style="font-weight:700; color:#0f172a;">
+                <span style="display:inline-block; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; border-radius:6px; padding:1px 6px; font-size:0.72rem; font-weight:800; margin-right:6px;">${w.noWa}</span>
+                <span>${w.namaWa}</span>
+              </td>
+              <td style="font-weight:600; color:#1e293b;">KP (${w.noWa}) — ${w.namaWa}</td>
+              <td style="text-align:center; font-weight:800; color:#1e3a8a;">${jamTeori} jam</td>
+              <td style="font-weight:600; color:#1e293b;">KK (${w.noWa}) — ${w.namaWa}</td>
+              <td style="text-align:center; font-weight:800; color:#047857;">${jamAmali} jam</td>
             </tr>
           `;
         });
@@ -1309,31 +1452,71 @@
         return;
       }
 
-      cont.innerHTML = cuList.map((cu) => {
+      const totalJamSemua = cuList.reduce((acc, cu) => {
         const waList = getWaListForCu(pCode, cu.code);
-        const rows = waList.map((w, i) => `
-          <tr>
-            <td style="text-align:left; font-weight:600;">${w.noWa} - ${w.namaWa}</td>
-            <td>${i + 1}</td>
-            <td>${Math.max(1, Math.round((parseFloat(w.masa) || 8) / 2))}</td>
-          </tr>
-        `).join('');
+        const cuJam = waList.length > 0
+          ? waList.reduce((s, w) => s + (parseFloat(w.masa) || 8), 0)
+          : (parseFloat(cu.asal) || 40);
+        return acc + cuJam;
+      }, 0) || 1;
+
+      cont.innerHTML = cuList.map((cu, cuIdx) => {
+        const waList = getWaListForCu(pCode, cu.code);
+        const cuJam = waList.length > 0
+          ? waList.reduce((s, w) => s + (parseFloat(w.masa) || 8), 0)
+          : (parseFloat(cu.asal) || 40);
+        const pctCu = Math.max(1, Math.round((cuJam / totalJamSemua) * 100));
+
+        const rows = waList.length > 0
+          ? waList.map((w, i) => {
+              const jamWa = parseFloat(w.masa) || 8;
+              const pemberatWa = Math.max(1, Math.round((jamWa / Math.max(1, cuJam)) * 100));
+              const itemObjektif = Math.max(1, Math.round(jamWa / 2));
+              const itemSubjektif = Math.max(1, Math.round(jamWa / 4));
+              return `
+                <tr>
+                  <td style="text-align:left; font-weight:700; color:#0f172a;">
+                    <span style="display:inline-block; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; border-radius:6px; padding:1px 6px; font-size:0.72rem; font-weight:800; margin-right:6px;">${w.noWa}</span>
+                    <span>${w.namaWa}</span>
+                  </td>
+                  <td style="font-weight:700;">${i + 1}</td>
+                  <td style="font-weight:700; color:#1e3a8a;">${jamWa} jam</td>
+                  <td style="font-weight:800; color:#0f766e;">${pemberatWa}%</td>
+                  <td style="font-weight:700;">${itemObjektif} soalan</td>
+                  <td style="font-weight:700;">${itemSubjektif} soalan</td>
+                </tr>
+              `;
+            }).join('')
+          : `
+            <tr>
+              <td style="text-align:left; font-weight:600;">${cu.code} — ${cu.name}</td>
+              <td>1</td>
+              <td style="font-weight:700;">${cuJam} jam</td>
+              <td style="font-weight:800; color:#0f766e;">${pctCu}%</td>
+              <td>${Math.max(1, Math.round(cuJam / 2))} soalan</td>
+              <td>${Math.max(1, Math.round(cuJam / 4))} soalan</td>
+            </tr>
+          `;
 
         return `
-          <div style="border:1px solid #cbd5e1; border-radius:10px; margin-bottom:12px; overflow:hidden;">
-            <div style="padding:10px 14px; background:#f8fafc; font-weight:800; color:#1e3a8a; border-bottom:1px solid #cbd5e1;">
-              ${cu.code} - ${cu.name}
+          <div style="border:1px solid #cbd5e1; border-radius:10px; margin-bottom:14px; overflow:hidden; background:#ffffff;">
+            <div style="padding:10px 14px; background:#f8fafc; font-weight:800; color:#1e3a8a; border-bottom:1px solid #cbd5e1; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span>${cuIdx + 1}. ${cu.code} — ${cu.name}</span>
+              <span style="font-size:0.75rem; background:#dbeafe; color:#1e3a8a; padding:2px 8px; border-radius:9999px;">${cuJam} jam (${pctCu}%)</span>
             </div>
             <div style="padding:10px;">
               <table class="data-table">
                 <thead>
                   <tr>
                     <th class="th-navy-main" style="text-align:left;">AKTIVITI KERJA (WA)</th>
-                    <th class="th-navy-main" style="width:14%;">BIL.</th>
-                    <th class="th-navy-main" style="width:18%;">PEMBERAT / ITEM</th>
+                    <th class="th-navy-main" style="width:8%;">BIL.</th>
+                    <th class="th-navy-main" style="width:13%;">JAM LATIHAN</th>
+                    <th class="th-navy-main" style="width:14%;">PEMBERAT (%)</th>
+                    <th class="th-navy-main" style="width:15%;">OBJEKTIF</th>
+                    <th class="th-navy-main" style="width:15%;">SUBJEKTIF</th>
                   </tr>
                 </thead>
-                <tbody>${rows || `<tr><td colspan="3" style="color:#64748b;">Tiada WA</td></tr>`}</tbody>
+                <tbody>${rows}</tbody>
               </table>
             </div>
           </div>
