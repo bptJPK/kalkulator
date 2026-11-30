@@ -67,8 +67,19 @@ exports.handler = async function(event, context) {
       };
     }
 
-    const data = await response.json();
+    const rawText = await response.text();
+    let data = null;
+    try {
+      data = JSON.parse(rawText);
+    } catch (parseErr) {
+      return {
+        statusCode: 502,
+        headers,
+        body: JSON.stringify({ status: "error", message: "Respons dataset bukan JSON yang sah." })
+      };
+    }
 
+    // Cache 1 jam (3600 saat) selaras dengan cache tempatan di index.html bagi mengurangkan panggilan fungsi Netlify
     return {
       statusCode: 200,
       headers: {
