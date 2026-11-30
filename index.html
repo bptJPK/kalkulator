@@ -868,16 +868,25 @@
         }
       } else {
         fetch("/.netlify/functions/dataset", { method: "GET", credentials: "same-origin" })
-          .then(r => {
-            if (!r.ok) throw new Error("Dataset endpoint unavailable");
-            return r.json();
+          .then(async (r) => {
+            const txt = await r.text();
+            let parsed = null;
+            try {
+              parsed = JSON.parse(txt);
+            } catch (parseErr) {
+              throw new Error("Respons dataset bukan JSON yang sah");
+            }
+            if (!r.ok) {
+              throw new Error((parsed && parsed.message) || ("HTTP " + r.status));
+            }
+            return parsed;
           })
           .then(d => {
             clearTimeout(timeoutId);
-            if (d && d.status === "error") {
+            if (!d || d.status === "error") {
               isDataLoaded = true;
               const namaEl = document.getElementById('namaProgramDisplay');
-              if (namaEl) namaEl.innerText = d.message || "Akses dataset tidak dibenarkan.";
+              if (namaEl) namaEl.innerText = (d && d.message) || "Akses dataset tidak dibenarkan.";
               const inp = document.getElementById('kodProgram');
               if (inp) {
                 inp.disabled = false;
@@ -887,9 +896,13 @@
             }
             onDataLoadedSuccess(d);
           })
-          .catch(() => {
+          .catch((err) => {
             clearTimeout(timeoutId);
             isDataLoaded = true;
+            const namaEl = document.getElementById('namaProgramDisplay');
+            if (namaEl && namaEl.innerText === "Sila pilih program di atas...") {
+              namaEl.innerText = "Gagal memuatkan dataset (" + (err && err.message ? err.message : "semak GAS_API_URL & deploy") + ").";
+            }
             const inp = document.getElementById('kodProgram');
             if (inp) {
               inp.disabled = false;
@@ -945,7 +958,8 @@
 
     function onDataLoadedSuccess(d) {
       isDataLoaded = true;
-      if (!d || !d.noss || d.noss.length === 0) {
+      const payload = (d && d.data && typeof d.data === 'object' && Array.isArray(d.data.noss)) ? d.data : d;
+      if (!payload || !Array.isArray(payload.noss) || payload.noss.length === 0) {
         const inp = document.getElementById('kodProgram');
         if (inp) {
           inp.disabled = false;
@@ -954,12 +968,12 @@
         return;
       }
       const secureBundle = __encodePayload({
-        noss: d.noss,
-        jajar: d.jajar || {},
-        waData: d.waData || {}
+        noss: payload.noss,
+        jajar: payload.jajar || {},
+        waData: payload.waData || {}
       });
       const restored = __hydrateStoreFromEncoded(secureBundle);
-      dbNoss = restored.noss || d.noss;
+      dbNoss = restored.noss || payload.noss;
       dbJajar = restored.jajar || {};
       dbWaData = restored.waData || {};
       populateProgramDatalist();
