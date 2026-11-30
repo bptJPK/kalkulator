@@ -593,6 +593,11 @@
     let auditErrors = [];
     let isDataLoaded = false;
 
+    const pbInfo = {
+      name: safeGetStorage('jpk_pb_name', 'Pusat Bertauliah'),
+      address: safeGetStorage('jpk_pb_address', '-')
+    };
+
     const DATASET_CACHE_TTL_MS = 3600 * 1000;
     const DATASET_CACHE_STORAGE_KEY = 'jpk_dataset_cache_v1';
     let memoryDatasetCache = null;
@@ -610,6 +615,33 @@
         localStorage.setItem(k, v);
       } catch (e) {
         // Abaikan jika storan pelayar disekat
+      }
+    }
+
+    // Sekatan pintasan simpan/lihat sumber/inspect tanpa menyekat input borang
+    function initSecurityGuard() {
+      try {
+        document.addEventListener('contextmenu', function(event) {
+          const target = event.target;
+          if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) {
+            return;
+          }
+          event.preventDefault();
+        });
+
+        document.addEventListener('keydown', function(event) {
+          const key = String(event.key || '').toLowerCase();
+          const ctrlOrMeta = event.ctrlKey || event.metaKey;
+          if (
+            event.key === 'F12' ||
+            (ctrlOrMeta && event.shiftKey && ['i', 'j', 'c'].includes(key)) ||
+            (ctrlOrMeta && ['s', 'u'].includes(key))
+          ) {
+            event.preventDefault();
+          }
+        });
+      } catch (err) {
+        // Abaikan ralat sekatan pelayar jika tidak disokong
       }
     }
 
@@ -634,24 +666,21 @@
           parsed &&
           typeof parsed.expiresAt === 'number' &&
           parsed.expiresAt > now &&
-          parsed.payload &&
-          typeof parsed.payload === 'object'
+          parsed.payload
         ) {
           memoryDatasetCache = parsed;
           return parsed.payload;
         }
       } catch (err) {
-        // Abaikan cache rosak dan ambil semula dari endpoint
+        // Abaikan ralat parse cache tempatan
       }
-
       return null;
     }
 
-    // Menyimpan respons dataset yang sah ke cache memori & localStorage untuk 1 jam
+    // Menyimpan dataset dalam cache memori dan localStorage dengan tempoh tamat 1 jam
     function writeDatasetCache(payload) {
       if (!payload || typeof payload !== 'object') return;
       const entry = {
-        savedAt: Date.now(),
         expiresAt: Date.now() + DATASET_CACHE_TTL_MS,
         payload
       };
@@ -659,28 +688,50 @@
       try {
         safeSetStorage(DATASET_CACHE_STORAGE_KEY, JSON.stringify(entry));
       } catch (err) {
-        // Abaikan jika kuota storan penuh atau disekat
+        // Abaikan jika gagal menulis ke localStorage
       }
     }
 
-    let pbInfo = {
-      name: safeGetStorage('jpk_pb_name', 'Pusat Latihan Kemahiran ABC'),
-      address: safeGetStorage('jpk_pb_address', 'Shah Alam, Selangor')
-    };
-
-    // Menentukan senarai endpoint Netlify Function mengikut lokasi semasa
+    // Menentukan senarai endpoint Netlify Function mengikut lokasi semasa secara selamat
     function resolveDatasetEndpoints() {
       const list = [];
+      let origin = '';
+      let hostname = '';
+
       try {
-        const host = String(window.location.hostname || '').toLowerCase();
-        const path = String(window.location.pathname || '').replace(/\/+$/, '');
-        if (host.includes('tauliahjpk.fyi') || path === '/kalkulator') {
-          list.push('https://kalkulator-tauliahjpk.netlify.app/.netlify/functions/dataset');
+        const loc = window.location;
+        const rawOrigin = String((loc && loc.origin) || '').trim();
+        const protocol = String((loc && loc.protocol) || '').toLowerCase();
+
+        if (
+          rawOrigin &&
+          rawOrigin !== 'null' &&
+          (protocol === 'http:' || protocol === 'https:') &&
+          !rawOrigin.startsWith('blob:') &&
+          !rawOrigin.startsWith('file:') &&
+          !rawOrigin.startsWith('about:') &&
+          !rawOrigin.startsWith('data:') &&
+          !rawOrigin.startsWith('srcdoc:')
+        ) {
+          origin = new URL(rawOrigin).origin;
+          hostname = String(new URL(origin).hostname || '').toLowerCase();
         }
       } catch (err) {
-        // Teruskan ke laluan relatif
+        origin = '';
+        hostname = '';
       }
-      list.push('/.netlify/functions/dataset');
+
+      if (!origin || !hostname) {
+        return [];
+      }
+
+      if (hostname === 'tauliahjpk.fyi' || hostname === 'www.tauliahjpk.fyi') {
+        list.push('https://kalkulator-tauliahjpk.netlify.app/.netlify/functions/dataset');
+        list.push(`${origin}/.netlify/functions/dataset`);
+      } else {
+        list.push(`${origin}/.netlify/functions/dataset`);
+      }
+
       return Array.from(new Set(list));
     }
 
@@ -692,11 +743,20 @@
       }
 
       const endpoints = resolveDatasetEndpoints();
+      if (endpoints.length === 0) {
+        throw new Error('Persekitaran pratonton tidak mempunyai origin HTTP/HTTPS yang sah untuk fetch dataset.');
+      }
+
       let lastErr = new Error('Gagal memuatkan dataset');
 
       for (const endpoint of endpoints) {
         try {
-          const response = await fetch(endpoint, { method: 'GET', credentials: 'omit' });
+          const parsedUrl = new URL(endpoint);
+          if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+            continue;
+          }
+
+          const response = await fetch(parsedUrl.toString(), { method: 'GET', credentials: 'omit' });
           const text = await response.text();
           let jsonData = null;
 
@@ -751,6 +811,7 @@
     }
 
     window.onload = function() {
+      initSecurityGuard();
       initSessionTimer();
       updatePrintHeaderDisplay();
       onModPentauliahanChange();
@@ -777,7 +838,7 @@
           const namaEl = document.getElementById('namaProgramDisplay');
           if (inp) {
             inp.disabled = false;
-            inp.placeholder = '-- Sila Taip & Pilih Kod Program --';
+            inp.placeholder = '-- Tiada data program ditemui --';
           }
           if (namaEl && namaEl.innerText === 'Sila pilih program di atas...') {
             namaEl.innerText = 'Gagal memuatkan dataset (' + (err && err.message ? err.message : 'semak GAS_API_URL & deploy') + ').';
@@ -1176,7 +1237,6 @@
         r.querySelector('.cu-jam-penilaian').innerText = `${penilaian} jam`;
         r.querySelector('.cu-f').innerText = fVal;
 
-        sumAsal += 0;
         sumDijajar += dijajar;
         sumKredit += kredit;
         sumPelarasan += pelarasan;
