@@ -909,6 +909,54 @@
               inp.placeholder = "-- Sila Taip & Pilih Kod Program --";
             }
           });
+      } else {
+        const isKalkulatorSubpath = window.location.pathname.replace(/\/+$/, '') === '/kalkulator';
+        const datasetEndpoint = isKalkulatorSubpath
+          ? 'https://kalkulator-tauliahjpk.netlify.app/.netlify/functions/dataset'
+          : '/.netlify/functions/dataset';
+
+        fetch(datasetEndpoint, { method: "GET", credentials: "omit" })
+          .then(async (r) => {
+            const txt = await r.text();
+            let parsed = null;
+            try {
+              parsed = JSON.parse(txt);
+            } catch (parseErr) {
+              throw new Error("Respons dataset bukan JSON yang sah");
+            }
+            if (!r.ok) {
+              throw new Error((parsed && parsed.message) || ("HTTP " + r.status));
+            }
+            return parsed;
+          })
+          .then(d => {
+            clearTimeout(timeoutId);
+            if (!d || d.status === "error") {
+              isDataLoaded = true;
+              const namaEl = document.getElementById('namaProgramDisplay');
+              if (namaEl) namaEl.innerText = (d && d.message) || "Akses dataset tidak dibenarkan.";
+              const inp = document.getElementById('kodProgram');
+              if (inp) {
+                inp.disabled = false;
+                inp.placeholder = "-- Sila Taip & Pilih Kod Program --";
+              }
+              return;
+            }
+            onDataLoadedSuccess(d);
+          })
+          .catch((err) => {
+            clearTimeout(timeoutId);
+            isDataLoaded = true;
+            const namaEl = document.getElementById('namaProgramDisplay');
+            if (namaEl && namaEl.innerText === "Sila pilih program di atas...") {
+              namaEl.innerText = "Gagal memuatkan dataset (" + (err && err.message ? err.message : "semak GAS_API_URL & deploy") + ").";
+            }
+            const inp = document.getElementById('kodProgram');
+            if (inp) {
+              inp.disabled = false;
+              inp.placeholder = "-- Sila Taip & Pilih Kod Program --";
+            }
+          });
       }
     };
 
@@ -983,278 +1031,143 @@
       }
     }
 
-    function initMockData() {
-      isDataLoaded = true;
-      dbNoss = [
-        { code: "0842-006-4:2020", name: "PENTADBIRAN PENGURUSAN KETENTERAMAN AWAM", statusTahap: "Bermula Tahap 4" },
-        { code: "A011-001-2:2018", name: "OPERASI FLORIKULTUR", statusTahap: "Bermula Tahap 2" },
-        { code: "A014-001-4:2017", name: "PENTADBIRAN PEMBANGUNAN LADANG TERNAKAN", statusTahap: "Tahap 4" }
-      ];
-      dbJajar = {
-        "0842-006-4:2020": [
-          { code: "0842-006-4:2020-C01", name: "PENTADBIRAN PENGURUSAN KETENTERAMAN AWAM/BENCANA", asal: 360 },
-          { code: "0842-006-4:2020-C02", name: "PELAKSANAAN PENCEGAHAN JENAYAH", asal: 360 }
-        ],
-        "A011-001-2:2018": [
-          { code: "A011-001-2:2018-C01", name: "PENYEDIAAN KAWASAN & TANAMAN FLORIKULTUR", asal: 120 }
-        ],
-        "A014-001-4:2017": [
-          { code: "A014-001-4:2017-C01", name: "PENTADBIRAN PEMBANGUNAN LADANG TERNAKAN", asal: 240 }
-        ]
-      };
-      dbWaData = {
-        "0842-006-4:2020-C01": [
-          { noWa: "CU1-WA1", namaWa: "Sediakan Keperluan & Perancangan Operasi", masa: 90 },
-          { noWa: "CU1-WA2", namaWa: "Sediakan Peralatan & Mesin", masa: 100 },
-          { noWa: "CU1-WA3", namaWa: "Laksanakan Operasi", masa: 90 },
-          { noWa: "CU1-WA4", namaWa: "Pemeriksaan Kualiti", masa: 80 }
-        ],
-        "0842-006-4:2020-C02": [
-          { noWa: "CU2-WA1", namaWa: "Atur penugasan rondaan.", masa: 144 },
-          { noWa: "CU2-WA2", namaWa: "Laksana Operasi Bersepadu.", masa: 108 },
-          { noWa: "CU2-WA3", namaWa: "Laksana mesyuarat berjadual bersama pemimpin masyarakat.", masa: 108 }
-        ],
-        "A011-001-2:2018-C01": [
-          { noWa: "CU1-WA1", namaWa: "Sediakan tapak & media tanaman.", masa: 40 },
-          { noWa: "CU1-WA2", namaWa: "Laksana penanaman & penjagaan tanaman.", masa: 50 },
-          { noWa: "CU1-WA3", namaWa: "Laksana penuaian & pengendalian pascatuai.", masa: 30 }
-        ],
-        "A014-001-4:2017-C01": [
-          { noWa: "CU1-WA1", namaWa: "Menilai perkembangan ladang ternakan", masa: 80 },
-          { noWa: "CU1-WA2", namaWa: "Sediakan jadual rancangan pembangunan ladang ternakan", masa: 80 },
-          { noWa: "CU1-WA3", namaWa: "Memantau pembangunan ladang ternakan", masa: 80 }
-        ]
-      };
-      populateProgramDatalist();
-      const inp = document.getElementById('kodProgram');
-      if (inp && !inp.value) {
-        inp.value = "0842-006-4:2020";
-        onProgramCodeSelect();
-      }
-    }
+    // Menjana baris CU dan sub-jadual perincian WA dengan lajur seragam serta akordion eksklusif per CU
+    function renderCuTableRows(programCode) {
+      const tbody = document.getElementById('cuTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
 
-    function populateProgramDatalist() {
-      const inp = document.getElementById('kodProgram');
-      const dl = document.getElementById('programListDatalist');
-      if (!dl || !inp) return;
-      dl.innerHTML = '';
-      dbNoss.forEach(p => {
-        const o = document.createElement('option');
-        o.value = p.code;
-        o.label = `${p.code} - ${p.name}`;
-        dl.appendChild(o);
-      });
-      inp.disabled = false;
-      inp.placeholder = "-- Sila Taip & Pilih Kod Program --";
-    }
+      const cleanCode = (programCode || '').trim();
+      const rawCuList = filterCoreCuList(dbJajar[cleanCode] || []);
 
-    function onProgramInput() {
-      const c = document.getElementById('kodProgram').value.trim();
-      const p = dbNoss.find(x => x.code.toLowerCase() === c.toLowerCase());
-      if (p) onProgramCodeSelect();
-    }
-
-    function updatePelaksanaanAutoDisplay() {
-      const statusVal = document.getElementById('statusTahap')?.value || "Bermula Tahap 2";
-      const isHigh = statusVal.includes('Tahap 4') || statusVal.includes('Tahap 5');
-      document.getElementById('pelaksanaanAutoDisplay').innerText = isHigh ? "40% (PL) & 60% (SY)" : "30% (PL) & 70% (SY)";
-      document.getElementById('pelaksanaanHidden').value = isHigh ? "40-60" : "30-70";
-    }
-
-    function onModPentauliahanChange() {
-      const mod = document.getElementById('modPentauliahan')?.value || "ADI";
-      const tg = document.getElementById('toggleKendiri50');
-      if (mod === 'SLaPB') {
-        document.getElementById('panelPelaksanaanLatihan').style.opacity = '0.5';
-        if (tg) tg.disabled = !APP_CONFIG.slapbAllowKendiri50;
-      } else {
-        document.getElementById('panelPelaksanaanLatihan').style.opacity = '1';
-        if (tg) { tg.checked = false; tg.disabled = !APP_CONFIG.adiAllowKendiri50; }
-      }
-      onToggleKendiriChange();
-      updatePelaksanaanAutoDisplay();
-      calculateAll();
-      renderTab3All();
-      renderJsuTab();
-    }
-
-    function onProgramCodeSelect() {
-      const c = document.getElementById('kodProgram').value.trim();
-      const p = dbNoss.find(x => x.code.toLowerCase() === c.toLowerCase());
-      if (p) {
-        document.getElementById('namaProgramDisplay').innerText = p.name;
-        document.getElementById('statusTahapDisplay').innerText = p.statusTahap;
-        document.getElementById('statusTahap').value = p.statusTahap;
-      } else {
-        document.getElementById('namaProgramDisplay').innerText = c ? "PROGRAM KUSTOM / TAIP SENDIRI" : "Sila pilih program di atas...";
-      }
-      updatePelaksanaanAutoDisplay();
-      renderCuTableRows(c);
-      calculateAll();
-      renderTab3All();
-      renderJsuTab();
-    }
-
-    function onToggleKendiriChange() {
-      const tg = document.getElementById('toggleKendiri50');
-      const lbl = document.getElementById('pnpToggleLabel');
-      if (tg && lbl) {
-        lbl.innerText = tg.checked ? "Kendiri 50% (Pilihan 2)" : "Standard (Pilihan 1)";
-        lbl.style.color = tg.checked ? "#d97706" : "#1e40af";
-      }
-      calculateAll();
-      renderTab3All();
-      renderJsuTab();
-    }
-
-    function onTvetModuleChange() {
-      const v = document.getElementById('modulTvetSelect')?.value;
-      document.getElementById('tvetRatioToggleWrapper').style.display = ['iv', 'v', 'vi'].includes(v) ? 'flex' : 'none';
-      calculateAll();
-    }
-
-    function onTvetRatioToggle() {
-      const tg = document.getElementById('toggleTvetRatio');
-      const lbl = document.getElementById('lblTvetRatio');
-      if (tg.checked) {
-        lbl.innerText = "Ikut Program"; lbl.style.color = "#0f766e"; tg.nextElementSibling.style.backgroundColor = "#0d9488";
-      } else {
-        lbl.innerText = "100% PL"; lbl.style.color = "#047857"; tg.nextElementSibling.style.backgroundColor = "#10b981";
-      }
-      calculateAll();
-    }
-
-    function switchMainTab(id) {
-      document.querySelectorAll('.tab-content-panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-nav-btn').forEach(b => b.classList.remove('active'));
-      const targetPanel = document.getElementById(id);
-      if (targetPanel) targetPanel.classList.add('active');
-
-      const tabNumber = id.replace('tab', '').replace('Content', '');
-      const activeBtn = document.getElementById('btnTab' + tabNumber);
-      if (activeBtn) activeBtn.classList.add('active');
-
-      if (id === 'tab3Content') renderTab3All();
-      if (id === 'tab4Content') renderJsuTab();
-    }
-
-    function getWaListForCu(pCode, cCode) {
-      if (dbWaData[cCode] && dbWaData[cCode].length > 0) return dbWaData[cCode];
-      let comp = (pCode || "") + "___" + cCode;
-      if (dbWaData[comp] && dbWaData[comp].length > 0) return dbWaData[comp];
-      for (let k in dbWaData) if (k.toLowerCase().includes(cCode.toLowerCase())) return dbWaData[k];
-      return [];
-    }
-
-    function __encodePayload(obj) {
-      try {
-        const jsonStr = JSON.stringify(obj);
-        const bytes = new TextEncoder().encode(jsonStr);
-        let bin = '';
-        for (let i = 0; i < bytes.length; i++) {
-          bin += String.fromCharCode(bytes[i] ^ 0x5A);
-        }
-        return btoa(bin);
-      } catch (e) {
-        return '';
-      }
-    }
-
-    function __decodePayload(token) {
-      try {
-        if (!token || typeof token !== 'string') return null;
-        const bin = atob(token);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) {
-          bytes[i] = bin.charCodeAt(i) ^ 0x5A;
-        }
-        const jsonStr = new TextDecoder().decode(bytes);
-        return JSON.parse(jsonStr);
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function __hydrateStoreFromEncoded(encodedMap) {
-      const decoded = __decodePayload(encodedMap);
-      return (decoded && typeof decoded === 'object') ? decoded : {};
-    }
-
-    function initSecurityGuard() {
-      try {
-        if (window.top !== window.self) {
-          window.top.location = window.self.location.href;
-        }
-      } catch (e) {}
-
-      document.addEventListener('contextmenu', function(e) {
-        const target = e.target;
-        const isEditable = target && (
-          target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.isContentEditable
-        );
-        if (!isEditable) {
-          e.preventDefault();
-        }
-      }, { capture: true });
-
-      window.addEventListener('keydown', function(e) {
-        const key = (e.key || '').toLowerCase();
-        const isCtrlOrMeta = e.ctrlKey || e.metaKey;
-
-        if (e.key === 'F12') {
-          e.preventDefault();
-          return false;
-        }
-        if (isCtrlOrMeta && (key === 's' || key === 'u' || key === 'p' || key === 'a')) {
-          if (key === 'p') {
-            e.preventDefault();
-            triggerPrintWithSetup();
-            return false;
-          }
-          e.preventDefault();
-          return false;
-        }
-        if (isCtrlOrMeta && e.shiftKey && (key === 'i' || key === 'j' || key === 'c' || key === 'k')) {
-          e.preventDefault();
-          return false;
-        }
-      }, { capture: true });
-
-      window.addEventListener('beforeunload', function() {
-        try {
-          dbNoss = [];
-          dbJajar = {};
-          dbWaData = {};
-        } catch (err) {}
-      });
-    }
-
-    function onDataLoadedSuccess(d) {
-      isDataLoaded = true;
-      if (!d || !d.noss || d.noss.length === 0) {
-        const inp = document.getElementById('kodProgram');
-        if (inp) {
-          inp.disabled = false;
-          inp.placeholder = "-- Tiada rekod program dalam dataset --";
-        }
+      if (rawCuList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="12" style="padding:20px; text-align:center; color:#64748b; font-weight:700;">Sila pilih atau taip Kod Program yang sah untuk melihat senarai CU.</td></tr>`;
         return;
       }
-      const secureBundle = __encodePayload({
-        noss: d.noss,
-        jajar: d.jajar || {},
-        waData: d.waData || {}
-      });
-      const restored = __hydrateStoreFromEncoded(secureBundle);
-      dbNoss = restored.noss || d.noss;
-      dbJajar = restored.jajar || {};
-      dbWaData = restored.waData || {};
-      populateProgramDatalist();
-      const inp = document.getElementById('kodProgram');
-      if (inp && !inp.value) {
-        inp.placeholder = "-- Sila Taip & Pilih Kod Program --";
+
+      if (openWaAccordions.size > 1) {
+        const firstCu = Array.from(openWaAccordions)[0];
+        openWaAccordions = new Set([firstCu]);
       }
+
+      rawCuList.forEach((cu, idx) => {
+        const cuCode = cu.code || `CU-${idx + 1}`;
+        const cuName = cu.name || '-';
+        const asalVal = parseFloat(cu.asal) || 0;
+        const isSubOpen = openWaAccordions.has(cuCode);
+
+        const trMain = document.createElement('tr');
+        trMain.className = 'cu-main-row';
+        trMain.setAttribute('data-cucode', cuCode);
+
+        trMain.innerHTML = `
+          <td class="no-print" style="text-align:center;">
+            <button type="button" class="btn-circle-toggle" title="Buka / Tutup Perincian WA" onclick="toggleWaSubrow('${cuCode}')">${isSubOpen ? '−' : '+'}</button>
+          </td>
+          <td style="text-align:left; font-weight:800; color:#0f172a;">${cuCode}</td>
+          <td style="text-align:left; font-weight:600; color:#1e293b;">${cuName}</td>
+          <td class="cu-asal" style="font-weight:700; background:#fdf2f8;">${asalVal}</td>
+          <td class="cu-dijajar" style="font-weight:800; background:#fdf2f8;">0</td>
+          <td class="cu-kredit" style="font-weight:800; background:#fdf2f8;">0.0</td>
+          <td class="no-print" style="background:#ecfdf5;">
+            <select class="cu-pelarasan" style="font-size:0.75rem; font-weight:700; padding:2px 4px; border-radius:5px; border:1px solid #cbd5e1;" onchange="onPelarasanChange()">
+              <option value="-2">-2</option>
+              <option value="-1">-1</option>
+              <option value="0" selected>0</option>
+              <option value="1">+1</option>
+              <option value="2">+2</option>
+            </select>
+          </td>
+          <td class="cu-kredit-baharu" style="font-weight:800; background:#d1fae5; color:#065f46;">0.0</td>
+          <td style="background:#eff6ff; padding:4px 6px !important;">
+            <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:800; color:#1e3a8a; margin-bottom:2px;">
+              <span class="cu-jam-semuka">0 jam</span>
+              <span class="val-semuka">0%</span>
+            </div>
+            <input type="range" class="slider-compact slider-semuka" oninput="onSliderSemukaInput('${cuCode}', this.value)">
+          </td>
+          <td style="background:#fffbeb; padding:4px 6px !important;">
+            <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:800; color:#b45309; margin-bottom:2px;">
+              <span class="cu-jam-kendiri">0 jam</span>
+              <span class="val-kendiri">0%</span>
+            </div>
+            <input type="range" class="slider-compact slider-amber slider-kendiri" oninput="onSliderKendiriInput('${cuCode}', this.value)">
+          </td>
+          <td style="background:#ecfdf5;">
+            <div class="cu-jam-penilaian" style="font-weight:800; color:#047857;">0 jam</div>
+            <div class="val-penilaian" style="font-size:0.7rem; font-weight:700; color:#0f766e;">0%</div>
+          </td>
+          <td class="cu-f" style="font-weight:800; background:#cffafe; color:#0e7490;">0</td>
+        `;
+
+        const trSub = document.createElement('tr');
+        trSub.className = `wa-subrow ${isSubOpen ? 'active' : ''}`;
+        trSub.id = `wa-subrow-${cuCode}`;
+
+        trSub.innerHTML = `
+          <td colspan="12" style="padding:12px !important; background:#f8fafc;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+              <span style="font-size:0.78rem; font-weight:800; color:#1e3a8a;">📌 PERINCIAN MASA BERSEMUKA AKTIVITI KERJA (WA): ${cuCode}</span>
+              <button type="button" class="btn-action-light no-print" style="padding:4px 10px; font-size:0.72rem;" onclick="resetCuWaSemuka('${cuCode}')">↺ Reset Bersemuka RK/RS</button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table wa-detail-table">
+                <colgroup>
+                  <col style="width:28%;">
+                  <col style="width:8%;">
+                  <col style="width:10%;">
+                  <col style="width:8%;">
+                  <col style="width:8%;">
+                  <col style="width:8%;">
+                  <col style="width:8%;">
+                  <col style="width:10%;">
+                  <col style="width:10%;">
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th class="th-navy-main" style="text-align:left; padding-left:8px !important;">AKTIVITI KERJA (WA)</th>
+                    <th class="th-navy-main">WEIGHTAGE (%)</th>
+                    <th class="th-navy-main">JAM (DIJAJAR / ASAL)</th>
+                    <th class="th-navy-main">OFFSET [+/−]</th>
+                    <th class="th-navy-main" style="background:#2563eb;">JAM AKHIR</th>
+                    <th class="th-navy-main">COPTPA (RK) (JAM)</th>
+                    <th class="th-navy-main">COPTPA (RS) (JAM)</th>
+                    <th class="th-navy-main">BERSEMUKA (RK) (JAM)</th>
+                    <th class="th-navy-main">BERSEMUKA (RS) (JAM)</th>
+                  </tr>
+                </thead>
+                <tbody id="wa-body-${cuCode}"></tbody>
+                <tfoot id="wa-tfoot-${cuCode}"></tfoot>
+              </table>
+            </div>
+          </td>
+        `;
+
+        tbody.appendChild(trMain);
+        tbody.appendChild(trSub);
+      });
+    }
+
+    // Membuka satu sub-jadual WA sahaja pada satu waktu dan menutup CU yang lain
+    function toggleWaSubrow(cuCode) {
+      if (openWaAccordions.has(cuCode)) {
+        openWaAccordions.delete(cuCode);
+      } else {
+        openWaAccordions = new Set([cuCode]);
+      }
+
+      document.querySelectorAll('tr.wa-subrow').forEach((row) => {
+        const shouldShow = row.id === `wa-subrow-${cuCode}` && openWaAccordions.has(cuCode);
+        row.classList.toggle('active', shouldShow);
+      });
+
+      document.querySelectorAll('#cuTableBody tr.cu-main-row').forEach((mainRow) => {
+        const cCode = mainRow.getAttribute('data-cucode');
+        const btn = mainRow.querySelector('.btn-circle-toggle');
+        if (btn) {
+          btn.innerText = openWaAccordions.has(cCode) ? '−' : '+';
+        }
+      });
     }
 
     function onSliderSemukaInput(c, v) {
