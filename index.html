@@ -789,16 +789,20 @@
         ? raw.data
         : (raw || {});
 
-      const rawList = Array.isArray(root.noss)
-        ? root.noss
-        : (Array.isArray(root.programs) ? root.programs : (Array.isArray(root.programList) ? root.programList : []));
+      // Sokong kunci 'nossList' daripada respons GAS di samping kunci alternatif sedia ada
+      const rawList = Array.isArray(root.nossList)
+        ? root.nossList
+        : (Array.isArray(root.noss)
+          ? root.noss
+          : (Array.isArray(root.programs) ? root.programs : (Array.isArray(root.programList) ? root.programList : [])));
 
       const noss = rawList
         .map((item) => {
           if (!item || typeof item !== 'object') return null;
           const code = String(item.code || item.kodProgram || item.kod || '').trim();
           const name = String(item.name || item.namaProgram || item.nama || '').trim();
-          const status = String(item.status || item.statusTahap || 'Bermula Tahap 2').trim();
+          // Baca medan 'tahap' daripada respons GAS sebagai status tahap program
+          const status = String(item.tahap || item.status || item.statusTahap || 'Bermula Tahap 2').trim();
           if (!code && !name) return null;
           return { code: code || name, name: name || code, status };
         })
