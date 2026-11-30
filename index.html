@@ -593,6 +593,10 @@
     let auditErrors = [];
     let isDataLoaded = false;
 
+    const DATASET_CACHE_TTL_MS = 3600 * 1000;
+    const DATASET_CACHE_STORAGE_KEY = 'jpk_dataset_cache_v1';
+    let memoryDatasetCache = null;
+
     function safeGetStorage(k, f) {
       try {
         return localStorage.getItem(k) || f;
@@ -606,6 +610,56 @@
         localStorage.setItem(k, v);
       } catch (e) {
         // Abaikan jika storan pelayar disekat
+      }
+    }
+
+    // Membaca cache dataset tempatan jika masih berada dalam tempoh sah 1 jam (3600000 ms)
+    function readValidDatasetCache() {
+      const now = Date.now();
+      if (
+        memoryDatasetCache &&
+        typeof memoryDatasetCache.expiresAt === 'number' &&
+        memoryDatasetCache.expiresAt > now &&
+        memoryDatasetCache.payload
+      ) {
+        return memoryDatasetCache.payload;
+      }
+
+      const rawCached = safeGetStorage(DATASET_CACHE_STORAGE_KEY, '');
+      if (!rawCached) return null;
+
+      try {
+        const parsed = JSON.parse(rawCached);
+        if (
+          parsed &&
+          typeof parsed.expiresAt === 'number' &&
+          parsed.expiresAt > now &&
+          parsed.payload &&
+          typeof parsed.payload === 'object'
+        ) {
+          memoryDatasetCache = parsed;
+          return parsed.payload;
+        }
+      } catch (err) {
+        // Abaikan cache rosak dan ambil semula dari endpoint
+      }
+
+      return null;
+    }
+
+    // Menyimpan respons dataset yang sah ke cache memori & localStorage untuk 1 jam
+    function writeDatasetCache(payload) {
+      if (!payload || typeof payload !== 'object') return;
+      const entry = {
+        savedAt: Date.now(),
+        expiresAt: Date.now() + DATASET_CACHE_TTL_MS,
+        payload
+      };
+      memoryDatasetCache = entry;
+      try {
+        safeSetStorage(DATASET_CACHE_STORAGE_KEY, JSON.stringify(entry));
+      } catch (err) {
+        // Abaikan jika kuota storan penuh atau disekat
       }
     }
 
@@ -630,8 +684,13 @@
       return Array.from(new Set(list));
     }
 
-    // Mengambil dataset daripada endpoint dan mengesahkan format JSON
+    // Mengambil dataset daripada cache 1 jam dahulu; jika tiada atau tamat tempoh, panggil endpoint Netlify
     async function loadDatasetViaNetlify() {
+      const cachedPayload = readValidDatasetCache();
+      if (cachedPayload) {
+        return cachedPayload;
+      }
+
       const endpoints = resolveDatasetEndpoints();
       let lastErr = new Error('Gagal memuatkan dataset');
 
@@ -655,6 +714,7 @@
             throw new Error(jsonData.message || 'Ralat daripada pelayan dataset');
           }
 
+          writeDatasetCache(jsonData);
           return jsonData;
         } catch (err) {
           lastErr = err;
