@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://script.google.com https://script.googleusercontent.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data: https:; frame-ancestors 'none';">
   <title>Kalkulator Pentauliahan Pusat Bertauliah JPK</title>
   <script src="https://cdn.tailwindcss.com"></script>
 
@@ -371,24 +375,38 @@
       .jsu-print-dual-wrap { display: block !important; }
       .jsu-print-block { margin-bottom: 14px !important; page-break-inside: avoid !important; }
       .jsu-print-title { font-size: 8.5pt !important; font-weight: 800 !important; color: #0f172a !important; margin-bottom: 4px !important; }
-      .print-page-footer { display: block !important; position: fixed; bottom: 0; left: 0; right: 0; text-align: center; font-size: 7pt; color: #475569; border-top: 1px solid #cbd5e1; padding-top: 2px; }
+      #tableCuAlignment tfoot td:nth-child(2) { display: none !important; }
+      .print-page-footer { display: block !important; position: static !important; margin-top: 12px !important; text-align: center; font-size: 7pt; color: #475569; border-top: 1px solid #cbd5e1; padding-top: 4px; page-break-inside: avoid; }
       #printAuditNotice.show-print { display: block !important; margin-top: 30px; border: 2px solid #0f172a; padding: 10px; background: #f8fafc; font-family: 'JetBrains Mono', monospace; font-size: 8pt; page-break-inside: avoid; }
+    }
+
+    body.jpk-protected-view {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+    body.jpk-protected-view input.teaching-plan-input,
+    body.jpk-protected-view input.custom-input,
+    body.jpk-protected-view .modal-body input {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
     }
   </style>
 </head>
-<body>
-
-  <div class="app-container">
+<body class="jpk-protected-view">
 
     <div class="print-only-banner">
-      <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
         <div>
-          <h2 style="font-size:12pt; font-weight:800; color:#0f172a;" id="printPbNameDisplay">PUSAT BERTAULIAH JPK</h2>
-          <div style="font-size:8pt; color:#475569;" id="printPbAddressDisplay">Alamat: -</div>
+          <div id="printPbNameDisplay" style="font-size:9.5pt; font-weight:800; color:#0f172a;">PUSAT BERTAULIAH: -</div>
+          <div id="printPbAddressDisplay" style="font-size:8pt; color:#475569;">Alamat: -</div>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:9pt; font-weight:800; color:#1e3a8a;" id="printProgCodeDisplay">Kod: -</div>
-          <div style="font-size:8pt; font-weight:600;" id="printProgNameDisplay">Program: -</div>
+          <div id="printProgCodeDisplay" style="font-size:8.5pt; font-weight:800; color:#1e3a8a;">Kod: -</div>
+          <div id="printProgNameDisplay" style="font-size:8pt; color:#334155;">Program: -</div>
         </div>
       </div>
     </div>
@@ -807,23 +825,77 @@
     }
 
     window.onload = function() {
+      initSecurityGuard();
       initSessionTimer();
       updatePrintHeaderDisplay();
 
       const timeoutId = setTimeout(() => {
-        if (!isDataLoaded) initMockData();
+        if (!isDataLoaded) {
+          const inp = document.getElementById('kodProgram');
+          if (inp) {
+            inp.disabled = false;
+            inp.placeholder = "-- Taip Kod Program atau semak sambungan dataset --";
+          }
+          const namaEl = document.getElementById('namaProgramDisplay');
+          if (namaEl && namaEl.innerText === "Sila pilih program di atas...") {
+            namaEl.innerText = "Menunggu data program daripada pelayan dataset...";
+          }
+        }
       }, 2500);
 
       if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler((d) => { clearTimeout(timeoutId); onDataLoadedSuccess(d); })
-          .withFailureHandler(() => { clearTimeout(timeoutId); initMockData(); })
-          .getMasterDataFromSheet();
+        try {
+          google.script.run
+            .withSuccessHandler((d) => { clearTimeout(timeoutId); onDataLoadedSuccess(d); })
+            .withFailureHandler(() => {
+              clearTimeout(timeoutId);
+              isDataLoaded = true;
+              const inp = document.getElementById('kodProgram');
+              if (inp) {
+                inp.disabled = false;
+                inp.placeholder = "-- Sila Taip & Pilih Kod Program --";
+              }
+            })
+            .getMasterDataFromSheet();
+        } catch (e) {
+          clearTimeout(timeoutId);
+          isDataLoaded = true;
+          const inp = document.getElementById('kodProgram');
+          if (inp) {
+            inp.disabled = false;
+            inp.placeholder = "-- Sila Taip & Pilih Kod Program --";
+          }
+        }
       } else {
-        fetch("https://script.google.com/macros/s/AKfycbyD9bx1g9OH11pP0UaoIEZ_Ri2RzjF7B58hZoNIIjg6yd0jUM0QUMJOr8AmfA3KCz3aDQ/exec?action=getMasterData")
-          .then(r => r.json())
-          .then(d => { clearTimeout(timeoutId); onDataLoadedSuccess(d); })
-          .catch(() => { clearTimeout(timeoutId); initMockData(); });
+        fetch("/.netlify/functions/dataset", { method: "GET", credentials: "same-origin" })
+          .then(r => {
+            if (!r.ok) throw new Error("Dataset endpoint unavailable");
+            return r.json();
+          })
+          .then(d => {
+            clearTimeout(timeoutId);
+            if (d && d.status === "error") {
+              isDataLoaded = true;
+              const namaEl = document.getElementById('namaProgramDisplay');
+              if (namaEl) namaEl.innerText = d.message || "Akses dataset tidak dibenarkan.";
+              const inp = document.getElementById('kodProgram');
+              if (inp) {
+                inp.disabled = false;
+                inp.placeholder = "-- Sila Taip & Pilih Kod Program --";
+              }
+              return;
+            }
+            onDataLoadedSuccess(d);
+          })
+          .catch(() => {
+            clearTimeout(timeoutId);
+            isDataLoaded = true;
+            const inp = document.getElementById('kodProgram');
+            if (inp) {
+              inp.disabled = false;
+              inp.placeholder = "-- Sila Taip & Pilih Kod Program --";
+            }
+          });
       }
     };
 
@@ -839,13 +911,17 @@
     }
 
     function updatePrintHeaderDisplay() {
-      document.getElementById('printPbNameDisplay').innerText = `PUSAT BERTAULIAH: ${pbInfo.name.toUpperCase() || '-'}`;
-      document.getElementById('printPbAddressDisplay').innerText = `Alamat: ${pbInfo.address || '-'}`;
+      const pbNameEl = document.getElementById('printPbNameDisplay');
+      const pbAddrEl = document.getElementById('printPbAddressDisplay');
+      if (pbNameEl) pbNameEl.innerText = `PUSAT BERTAULIAH: ${pbInfo.name.toUpperCase() || '-'}`;
+      if (pbAddrEl) pbAddrEl.innerText = `Alamat: ${pbInfo.address || '-'}`;
     }
 
     function triggerPrintWithSetup() {
-      document.getElementById('printProgCodeDisplay').innerText = `Kod: ${document.getElementById('kodProgram')?.value.trim() || '-'}`;
-      document.getElementById('printProgNameDisplay').innerText = `Program: ${document.getElementById('namaProgramDisplay')?.innerText || '-'}`;
+      const progCodeEl = document.getElementById('printProgCodeDisplay');
+      const progNameEl = document.getElementById('printProgNameDisplay');
+      if (progCodeEl) progCodeEl.innerText = `Kod: ${document.getElementById('kodProgram')?.value.trim() || '-'}`;
+      if (progNameEl) progNameEl.innerText = `Program: ${document.getElementById('namaProgramDisplay')?.innerText || '-'}`;
 
       const printNotice = document.getElementById('printAuditNotice');
       if (auditErrors.length > 0) {
@@ -870,16 +946,26 @@
     function onDataLoadedSuccess(d) {
       isDataLoaded = true;
       if (!d || !d.noss || d.noss.length === 0) {
-        initMockData();
+        const inp = document.getElementById('kodProgram');
+        if (inp) {
+          inp.disabled = false;
+          inp.placeholder = "-- Tiada rekod program dalam dataset --";
+        }
         return;
       }
-      dbNoss = d.noss;
-      dbJajar = d.jajar || {};
-      dbWaData = d.waData || {};
+      const secureBundle = __encodePayload({
+        noss: d.noss,
+        jajar: d.jajar || {},
+        waData: d.waData || {}
+      });
+      const restored = __hydrateStoreFromEncoded(secureBundle);
+      dbNoss = restored.noss || d.noss;
+      dbJajar = restored.jajar || {};
+      dbWaData = restored.waData || {};
       populateProgramDatalist();
-      if (!document.getElementById('kodProgram').value) {
-        document.getElementById('kodProgram').value = dbNoss[0].code;
-        onProgramCodeSelect();
+      const inp = document.getElementById('kodProgram');
+      if (inp && !inp.value) {
+        inp.placeholder = "-- Sila Taip & Pilih Kod Program --";
       }
     }
 
@@ -1043,118 +1129,117 @@
       let comp = (pCode || "") + "___" + cCode;
       if (dbWaData[comp] && dbWaData[comp].length > 0) return dbWaData[comp];
       for (let k in dbWaData) if (k.toLowerCase().includes(cCode.toLowerCase())) return dbWaData[k];
-      return [
-        { noWa: "CU1-WA1", namaWa: "Sediakan Keperluan & Perancangan Operasi", masa: 24 },
-        { noWa: "CU1-WA2", namaWa: "Sediakan Peralatan & Mesin", masa: 40 },
-        { noWa: "CU1-WA3", namaWa: "Laksanakan Operasi", masa: 24 },
-        { noWa: "CU1-WA4", namaWa: "Pemeriksaan Kualiti", masa: 24 }
-      ];
+      return [];
     }
 
-    function renderCuTableRows(pCode) {
-      const tb = document.getElementById('cuTableBody');
-      if (!tb) return;
-      tb.innerHTML = '';
-      let cuList = filterCoreCuList(dbJajar[pCode] || []);
-      if (cuList.length === 0) {
-        cuList = [{ code: (pCode || "PROG") + "-C01", name: "PENYEDIAAN OPERASI UTAMA", asal: 80 }];
-      }
-
-      cuList.forEach((cu) => {
-        let waCount = getWaListForCu(pCode, cu.code).length;
-        const tr = document.createElement('tr');
-        tr.className = 'cu-main-row';
-        tr.id = `cu-row-${cu.code}`;
-        tr.setAttribute('data-cucode', cu.code);
-        tr.innerHTML = `
-          <td class="no-print"><button type="button" class="btn-circle-toggle" id="btn-toggle-${cu.code}" onclick="toggleWaAccordion('${cu.code}')"><span>▼</span></button></td>
-          <td style="text-align:left; font-weight:700; font-family:'JetBrains Mono',monospace; font-size:0.75rem;">${cu.code}</td>
-          <td style="text-align:left; font-weight:600;">${cu.name} <span style="font-size:0.72rem; color:#64748b; font-weight:normal;">(${waCount} WA)</span></td>
-          <td class="cu-asal" style="background:#fce7f3; font-weight:700;">${cu.asal || 80}</td>
-          <td class="cu-dijajar" style="background:#fce7f3; font-weight:700;">0</td>
-          <td class="cu-kredit" style="background:#fce7f3; font-weight:700;">0.0</td>
-          <td class="no-print" style="background:#ecfdf5;"><select class="custom-select highlight-select cu-pelarasan" style="font-size:0.75rem; padding:2px;" onchange="onPelarasanChange()"><option value="-1">-1</option><option value="0" selected>0</option><option value="1">+1</option></select></td>
-          <td class="cu-kredit-baharu" style="background:#d1fae5; font-weight:800; color:#064e3b;">0.0</td>
-          <td style="background:#eff6ff;"><div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:800; margin-bottom:2px;"><span class="cu-jam-semuka" style="color:#1d4ed8;">0 jam</span><span class="val-semuka" style="color:#1e40af;">95%</span></div><input type="range" class="slider-compact slider-semuka no-print" oninput="onSliderSemukaInput('${cu.code}', this.value)"></td>
-          <td style="background:#fffbeb;"><div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:800; margin-bottom:2px;"><span class="cu-jam-kendiri" style="color:#b45309;">0 jam</span><span class="val-kendiri" style="color:#b45309;">0%</span></div><input type="range" class="slider-compact slider-amber slider-kendiri no-print" oninput="onSliderKendiriInput('${cu.code}', this.value)"></td>
-          <td style="background:#ecfdf5;"><div class="cu-jam-penilaian" style="font-weight:800; color:#047857; font-size:0.78rem;">0 jam</div><div class="val-penilaian" style="font-size:0.7rem; font-weight:700; color:#059669;">5%</div></td>
-          <td class="cu-f" style="background:#cffafe; font-weight:800; color:#0e7490; font-size:0.85rem;">0</td>
-        `;
-        tb.appendChild(tr);
-
-        const isOpen = openWaAccordions.has(cu.code);
-        const trW = document.createElement('tr');
-        trW.className = `wa-subrow ${isOpen ? 'active' : ''}`;
-        trW.id = `wa-row-${cu.code}`;
-        trW.innerHTML = `
-          <td colspan="12" style="padding:0; background:#f8fafc;">
-            <div style="padding:14px; border:1px solid #cbd5e1; margin:8px 4px; border-radius:8px;">
-              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-                <div style="font-weight:800; font-size:0.82rem; color:#1e3a8a;">📌 PERINCIAN MASA BERSEMUKA AKTIVITI KERJA (WA): <span style="font-family:'JetBrains Mono',monospace;">${cu.code}</span></div>
-                <button type="button" class="btn-action-light no-print" style="padding:3px 9px; font-size:0.7rem;" onclick="resetCuWaSemuka('${cu.code}')">↺ Reset Bersemuka RK/RS</button>
-              </div>
-              <div class="table-responsive"><table class="data-table wa-detail-table">
-                <colgroup>
-                  <col style="width:28%;">
-                  <col style="width:8%;">
-                  <col style="width:10%;">
-                  <col style="width:8%;">
-                  <col style="width:8%;">
-                  <col style="width:8%;">
-                  <col style="width:8%;">
-                  <col style="width:11%;">
-                  <col style="width:11%;">
-                </colgroup>
-                <thead>
-                  <tr class="th-navy-sub">
-                    <th style="text-align:left; padding-left:8px !important;">AKTIVITI KERJA (WA)</th>
-                    <th>WEIGHTAGE (%)</th>
-                    <th>JAM (DIJAJAR / ASAL)</th>
-                    <th>OFFSET [+/-]</th>
-                    <th style="background:#2563eb; color:white;">JAM AKHIR</th>
-                    <th>COPTPA (RK)<br><span style="font-size:0.62rem; font-weight:600; opacity:0.9;">(JAM)</span></th>
-                    <th>COPTPA (RS)<br><span style="font-size:0.62rem; font-weight:600; opacity:0.9;">(JAM)</span></th>
-                    <th style="background:#1e3a8a; color:white;">BERSEMUKA (RK)<br><span style="font-size:0.62rem; font-weight:600; opacity:0.9;">(JAM)</span></th>
-                    <th style="background:#1e3a8a; color:white;">BERSEMUKA (RS)<br><span style="font-size:0.62rem; font-weight:600; opacity:0.9;">(JAM)</span></th>
-                  </tr>
-                </thead>
-                <tbody id="wa-body-${cu.code}"></tbody>
-                <tfoot><tr id="wa-tfoot-${cu.code}" style="background:#f1f5f9; font-weight:800; font-size:0.78rem;"></tr></tfoot>
-              </table></div>
-            </div>
-          </td>
-        `;
-        tb.appendChild(trW);
-
-        const btnEl = document.getElementById(`btn-toggle-${cu.code}`);
-        if (btnEl && isOpen) btnEl.querySelector('span').innerText = '▲';
-      });
-    }
-
-    function toggleWaAccordion(cCode) {
-      const r = document.getElementById(`wa-row-${cCode}`), b = document.getElementById(`btn-toggle-${cCode}`);
-      if (!r) return;
-      const isOpen = r.classList.contains('active');
-
-      document.querySelectorAll('tr.wa-subrow.active').forEach((otherRow) => {
-        if (otherRow.id !== `wa-row-${cCode}`) {
-          otherRow.classList.remove('active');
-          const otherCode = otherRow.id.replace('wa-row-', '');
-          openWaAccordions.delete(otherCode);
-          const otherBtn = document.getElementById(`btn-toggle-${otherCode}`);
-          if (otherBtn) otherBtn.querySelector('span').innerText = '▼';
+    function __encodePayload(obj) {
+      try {
+        const jsonStr = JSON.stringify(obj);
+        const bytes = new TextEncoder().encode(jsonStr);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) {
+          bin += String.fromCharCode(bytes[i] ^ 0x5A);
         }
-      });
+        return btoa(bin);
+      } catch (e) {
+        return '';
+      }
+    }
 
-      if (!isOpen) {
-        openWaAccordions.clear();
-        openWaAccordions.add(cCode);
-        r.classList.add('active');
-        if (b) b.querySelector('span').innerText = '▲';
-      } else {
-        openWaAccordions.delete(cCode);
-        r.classList.remove('active');
-        if (b) b.querySelector('span').innerText = '▼';
+    function __decodePayload(token) {
+      try {
+        if (!token || typeof token !== 'string') return null;
+        const bin = atob(token);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i) ^ 0x5A;
+        }
+        const jsonStr = new TextDecoder().decode(bytes);
+        return JSON.parse(jsonStr);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function __hydrateStoreFromEncoded(encodedMap) {
+      const decoded = __decodePayload(encodedMap);
+      return (decoded && typeof decoded === 'object') ? decoded : {};
+    }
+
+    function initSecurityGuard() {
+      try {
+        if (window.top !== window.self) {
+          window.top.location = window.self.location.href;
+        }
+      } catch (e) {}
+
+      document.addEventListener('contextmenu', function(e) {
+        const target = e.target;
+        const isEditable = target && (
+          target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable
+        );
+        if (!isEditable) {
+          e.preventDefault();
+        }
+      }, { capture: true });
+
+      window.addEventListener('keydown', function(e) {
+        const key = (e.key || '').toLowerCase();
+        const isCtrlOrMeta = e.ctrlKey || e.metaKey;
+
+        if (e.key === 'F12') {
+          e.preventDefault();
+          return false;
+        }
+        if (isCtrlOrMeta && (key === 's' || key === 'u' || key === 'p' || key === 'a')) {
+          if (key === 'p') {
+            e.preventDefault();
+            triggerPrintWithSetup();
+            return false;
+          }
+          e.preventDefault();
+          return false;
+        }
+        if (isCtrlOrMeta && e.shiftKey && (key === 'i' || key === 'j' || key === 'c' || key === 'k')) {
+          e.preventDefault();
+          return false;
+        }
+      }, { capture: true });
+
+      window.addEventListener('beforeunload', function() {
+        try {
+          dbNoss = [];
+          dbJajar = {};
+          dbWaData = {};
+        } catch (err) {}
+      });
+    }
+
+    function onDataLoadedSuccess(d) {
+      isDataLoaded = true;
+      if (!d || !d.noss || d.noss.length === 0) {
+        const inp = document.getElementById('kodProgram');
+        if (inp) {
+          inp.disabled = false;
+          inp.placeholder = "-- Tiada rekod program dalam dataset --";
+        }
+        return;
+      }
+      const secureBundle = __encodePayload({
+        noss: d.noss,
+        jajar: d.jajar || {},
+        waData: d.waData || {}
+      });
+      const restored = __hydrateStoreFromEncoded(secureBundle);
+      dbNoss = restored.noss || d.noss;
+      dbJajar = restored.jajar || {};
+      dbWaData = restored.waData || {};
+      populateProgramDatalist();
+      const inp = document.getElementById('kodProgram');
+      if (inp && !inp.value) {
+        inp.placeholder = "-- Sila Taip & Pilih Kod Program --";
       }
     }
 
