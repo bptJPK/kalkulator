@@ -454,7 +454,7 @@
 
         <div class="panel-box">
           <label class="panel-label" for="kodProgram">📑 Kod Program (Taip &amp; Pilih)</label>
-          <input type="text" id="kodProgram" list="programListDatalist" value="" autocomplete="off"
+          <input type="text" id="kodProgram" list="programListDatalist" value="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
                  class="custom-input" oninput="onProgramInput()" onchange="onProgramCodeSelect()" disabled placeholder="⏳ Menyediakan data latihan...">
           <datalist id="programListDatalist"></datalist>
         </div>
@@ -1099,17 +1099,59 @@
       });
     }
 
+    let localDbAlertShown = false;
+
+    function showLocalDatabaseBlockedNotice() {
+      if (localDbAlertShown) return;
+      localDbAlertShown = true;
+      alert(
+        "Sambungan Pangkalan Data Gagal:\n" +
+        "Akses dataset secara terus melalui fail tempatan (file://) disekat. Sila buka melalui pautan rasmi atas talian (https://) atau muat semula halaman."
+      );
+    }
+
+    function applyLocalFileLockdownUI() {
+      const inp = document.getElementById('kodProgram');
+      const dl = document.getElementById('programListDatalist');
+      if (dl) dl.innerHTML = '';
+      if (inp) {
+        inp.removeAttribute('list');
+        inp.value = '';
+        inp.disabled = true;
+        inp.placeholder = "Akses dataset melalui pautan rasmi atas talian...";
+      }
+      const namaDisp = document.getElementById('namaProgramDisplay');
+      if (namaDisp) namaDisp.innerText = "Sila akses melalui pautan rasmi atas talian...";
+      const tahapDisp = document.getElementById('statusTahapDisplay');
+      if (tahapDisp) tahapDisp.innerText = "-";
+      const tb = document.getElementById('cuTableBody');
+      if (tb) tb.innerHTML = '';
+      const planBody = document.getElementById('combinedPlanBody');
+      if (planBody) {
+        planBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:24px; color:#64748b;">Akses dataset secara terus melalui fail tempatan (file://) disekat.</td></tr>';
+      }
+      const jsuCont = document.getElementById('jsuAccordionsContainer');
+      if (jsuCont) {
+        jsuCont.innerHTML = '<div style="padding:24px; text-align:center; color:#64748b; font-weight:700;">Akses dataset secara terus melalui fail tempatan (file://) disekat.</div>';
+      }
+    }
+
     function populateProgramDatalistEmptyReady() {
       isDataLoaded = true;
       dbNoss = [];
       dbJajar = {};
       dbWaData = {};
-      const tb = document.getElementById('cuTableBody');
-      if (tb) tb.innerHTML = '';
-      const inp = document.getElementById('kodProgram');
-      if (inp) {
-        inp.disabled = false;
-        inp.placeholder = "-- Sila Taip & Pilih Kod Program --";
+      if (isLocalFileProtocol()) {
+        applyLocalFileLockdownUI();
+        showLocalDatabaseBlockedNotice();
+      } else {
+        const tb = document.getElementById('cuTableBody');
+        if (tb) tb.innerHTML = '';
+        const inp = document.getElementById('kodProgram');
+        if (inp) {
+          inp.disabled = false;
+          inp.placeholder = "-- Sila Taip & Pilih Kod Program --";
+        }
       }
       runAuditCheck();
     }
@@ -1134,6 +1176,11 @@
     }
 
     function onProgramInput() {
+      if (isLocalFileProtocol()) {
+        applyLocalFileLockdownUI();
+        showLocalDatabaseBlockedNotice();
+        return;
+      }
       const c = document.getElementById('kodProgram').value.trim();
       const p = dbNoss.find(x => x.code.toLowerCase() === c.toLowerCase());
       if (p) onProgramCodeSelect();
@@ -1224,25 +1271,26 @@
     }
 
     function getWaListForCu(pCode, cCode) {
+      if (isLocalFileProtocol()) return [];
       if (dbWaData[cCode] && dbWaData[cCode].length > 0) return dbWaData[cCode];
       let comp = (pCode || "") + "___" + cCode;
       if (dbWaData[comp] && dbWaData[comp].length > 0) return dbWaData[comp];
       for (let k in dbWaData) if (k.toLowerCase().includes(cCode.toLowerCase())) return dbWaData[k];
-      return [
-        { noWa: "CU1-WA1", namaWa: "Sediakan Keperluan & Perancangan Operasi", masa: 24 },
-        { noWa: "CU1-WA2", namaWa: "Sediakan Peralatan & Mesin", masa: 40 },
-        { noWa: "CU1-WA3", namaWa: "Laksanakan Operasi", masa: 24 },
-        { noWa: "CU1-WA4", namaWa: "Pemeriksaan Kualiti", masa: 24 }
-      ];
+      return [];
     }
 
     function renderCuTableRows(pCode) {
       const tb = document.getElementById('cuTableBody');
       if (!tb) return;
       tb.innerHTML = '';
+      if (isLocalFileProtocol()) {
+        applyLocalFileLockdownUI();
+        showLocalDatabaseBlockedNotice();
+        return;
+      }
       let cuList = filterCoreCuList(dbJajar[pCode] || []);
       if (cuList.length === 0) {
-        cuList = [{ code: (pCode || "PROG") + "-C01", name: "PENYEDIAAN OPERASI UTAMA", asal: 80 }];
+        return;
       }
 
       cuList.forEach((cu) => {
