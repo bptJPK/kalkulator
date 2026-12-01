@@ -887,7 +887,7 @@
           jajar[code] = rawCuList.map((cuItem, idx) => {
             const cCode = String(cuItem.code || cuItem.kodCu || `${code}-C${String(idx + 1).padStart(2, '0')}`).trim();
             const cName = String(cuItem.name || cuItem.namaCu || cuItem.title || cCode).trim();
-            const asal = Number(cuItem.asal ?? cuItem.jamAsal ?? cuItem.jam ?? 80) || 80;
+            const asal = Number(cuItem.asal ?? cuItem.masaRaw ?? cuItem.jamAsal ?? cuItem.jam ?? 80) || 80;
 
             const rawWAs = Array.isArray(cuItem.waList) ? cuItem.waList
               : Array.isArray(cuItem.wa) ? cuItem.wa
@@ -912,7 +912,11 @@
       if (root.jajar && typeof root.jajar === 'object') {
         Object.keys(root.jajar).forEach((k) => {
           if (Array.isArray(root.jajar[k]) && root.jajar[k].length > 0 && !jajar[k]) {
-            jajar[k] = root.jajar[k];
+            jajar[k] = root.jajar[k].map((cuItem, idx) => ({
+              code: String(cuItem.code || cuItem.kodCu || `${k}-C${String(idx + 1).padStart(2, '0')}`).trim(),
+              name: String(cuItem.name || cuItem.namaCu || cuItem.title || cuItem.code || '').trim(),
+              asal: Number(cuItem.asal ?? cuItem.masaRaw ?? cuItem.jamAsal ?? cuItem.jam ?? 80) || 80
+            }));
           }
         });
       }
@@ -981,9 +985,22 @@
       runAuditCheck();
     }
 
+    function isLocalFileProtocol() {
+      try {
+        return window.location && window.location.protocol === 'file:';
+      } catch (e) {
+        return false;
+      }
+    }
+
     window.onload = async function() {
       initSessionTimer();
       updatePrintHeaderDisplay();
+
+      if (isLocalFileProtocol()) {
+        populateProgramDatalistEmptyReady();
+        return;
+      }
 
       const cached = readValidDatasetCache();
       if (cached) {
@@ -1059,6 +1076,10 @@
 
     function onDataLoadedSuccess(d) {
       isDataLoaded = true;
+      if (isLocalFileProtocol()) {
+        populateProgramDatalistEmptyReady();
+        return;
+      }
       if (!d || !d.noss || d.noss.length === 0) {
         initMockData();
         return;
@@ -1083,6 +1104,8 @@
       dbNoss = [];
       dbJajar = {};
       dbWaData = {};
+      const tb = document.getElementById('cuTableBody');
+      if (tb) tb.innerHTML = '';
       const inp = document.getElementById('kodProgram');
       if (inp) {
         inp.disabled = false;
