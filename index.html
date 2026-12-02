@@ -344,65 +344,51 @@
     .print-only-banner, .print-section-header, .print-page-footer, #printAuditNotice { display: none; }
 
     @media print {
-      @page { size: A4 portrait; margin: 8mm 8mm 12mm 8mm; }
-      body { padding: 0 !important; background: white !important; color: black !important; font-size: 7.5pt !important; }
+      @page { size: A4 portrait; margin: 9mm 9mm 14mm 9mm; }
+      body.print-landscape { @page { size: A4 landscape; margin: 9mm 9mm 14mm 9mm; } }
+      body { padding: 0 !important; background: white !important; color: black !important; font-size: 7.5pt !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .no-print, .top-header, .control-card, .tabs-header-bar, .tab2-info-bar,
       .credit-alert-box, .btn-circle-toggle, #sectionTeoriMapping, #sectionAmaliMapping,
       .btn-action-light, .btn-matrix-toggle, .btn-session-micro, .btn-step, .btn-step-wa, .btn-step-jsu, .slider-compact { display: none !important; }
       .app-container { border: none !important; box-shadow: none !important; max-width: 100% !important; width: 100% !important; overflow: visible !important; }
-      .tab-content-panel { display: block !important; opacity: 1 !important; padding: 0 !important; margin-bottom: 12px !important; }
-      #tab1Content { page-break-after: always !important; }
-      #tab2Content { page-break-before: always !important; page-break-after: always !important; }
-      #tab3Content { page-break-before: always !important; page-break-after: always !important; }
-      #tab4Content { page-break-before: always !important; }
+      .tab-content-panel { display: block !important; opacity: 1 !important; padding: 0 !important; margin-bottom: 14px !important; }
+      #tab1Content { page-break-after: always !important; break-after: page !important; }
+      #tab2Content { page-break-before: always !important; page-break-after: always !important; break-before: page !important; break-after: page !important; }
+      #tab3Content { page-break-before: always !important; page-break-after: always !important; break-before: page !important; break-after: page !important; }
+      #tab4Content { page-break-before: always !important; break-before: page !important; }
       .print-only-banner { display: block !important; margin-bottom: 8px !important; border-bottom: 2px solid #0f172a !important; padding-bottom: 4px !important; }
-      .print-section-header { display: block !important; font-size: 9.5pt !important; font-weight: 800 !important; color: #1e3a8a !important; border-bottom: 1.5px solid #cbd5e1 !important; padding-bottom: 2px !important; margin: 8px 0 6px 0 !important; }
+      .print-section-header { display: block !important; font-size: 9.5pt !important; font-weight: 800 !important; color: #1e3a8a !important; border-bottom: 1.5px solid #cbd5e1 !important; padding-bottom: 2px !important; margin: 8px 0 6px 0 !important; page-break-after: avoid !important; break-after: avoid !important; }
       .table-responsive { overflow: visible !important; border: none !important; box-shadow: none !important; width: 100% !important; max-width: 100% !important; }
-      table.data-table, table.table-jsu-compact { width: 100% !important; max-width: 100% !important; table-layout: auto !important; font-size: 7pt !important; border-collapse: collapse !important; box-sizing: border-box !important; }
-      table.data-table th, table.data-table td, table.table-jsu-compact th, table.table-jsu-compact td { padding: 3px 2px !important; word-wrap: break-word !important; overflow-wrap: break-word !important; vertical-align: middle !important; box-sizing: border-box !important; }
-      #tableCuAlignment { table-layout: auto !important; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+      table.data-table, table.table-jsu-compact { width: 100% !important; max-width: 100% !important; table-layout: auto !important; font-size: 6.8pt !important; border-collapse: collapse !important; }
+      table.data-table thead, table.table-jsu-compact thead { display: table-header-group !important; }
+      table.data-table tfoot, table.table-jsu-compact tfoot { display: table-footer-group !important; }
+      table.data-table tr, table.data-table td, table.data-table th,
+      table.table-jsu-compact tr, table.table-jsu-compact td, table.table-jsu-compact th,
+      .cu-main-row, .wa-subrow {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        padding: 3px 2px !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+        vertical-align: middle !important;
+      }
+      #tableCuAlignment { table-layout: fixed !important; width: 100% !important; }
       #tableCuAlignment th.no-print,
       #tableCuAlignment td.no-print,
       #tableCuAlignment #sumPelarasan { display: none !important; }
-      #tableCuAlignment tfoot tr { display: table-row !important; }
-      #tableCuAlignment tfoot td:not(.no-print):not(#sumPelarasan) { display: table-cell !important; }
-      #tableCuAlignment tr,
-      #tableCuAlignment td,
-      #tableCuAlignment th,
-      .cu-main-row,
-      .wa-subrow { break-inside: avoid !important; page-break-inside: avoid !important; }
-      #tableCuAlignment thead { display: table-header-group !important; }
-      #tableCuAlignment tfoot { display: table-footer-group !important; }
-      #tableCuAlignment thead tr:nth-child(2) th { width: auto !important; min-width: 0 !important; }
       .wa-subrow { display: none !important; }
       #combinedPlanContainer { display: block !important; }
       .cu-accordion-body { display: block !important; padding: 4px 0 !important; }
-      .cu-accordion-card { border: 1px solid #cbd5e1 !important; page-break-inside: avoid !important; margin-bottom: 12px !important; }
+      .cu-accordion-card { border: 1px solid #cbd5e1 !important; page-break-inside: avoid !important; break-inside: avoid !important; margin-bottom: 12px !important; }
       .teaching-plan-input::placeholder { color: transparent !important; }
       .teaching-plan-input { border: none !important; background: transparent !important; padding: 0 !important; }
       select.subj-select { border: none !important; appearance: none !important; font-weight: 800 !important; text-align: center !important; }
       .jsu-screen-only { display: none !important; }
       .jsu-print-dual-wrap { display: block !important; }
-      .jsu-print-block { margin-bottom: 12px !important; page-break-inside: avoid !important; width: 100% !important; max-width: 100% !important; }
-      .jsu-print-title { font-size: 8.2pt !important; font-weight: 800 !important; color: #0f172a !important; margin-bottom: 4px !important; }
-      .jsu-print-dual-wrap table.table-jsu-compact,
-      #jsuAccordionsContainer table.table-jsu-compact {
-        width: 100% !important;
-        max-width: 100% !important;
-        table-layout: fixed !important;
-        font-size: 5.6pt !important;
-      }
-      .jsu-print-dual-wrap table.table-jsu-compact th,
-      .jsu-print-dual-wrap table.table-jsu-compact td,
-      #jsuAccordionsContainer table.table-jsu-compact th,
-      #jsuAccordionsContainer table.table-jsu-compact td {
-        min-width: 0 !important;
-        padding: 2px 1px !important;
-        overflow-wrap: break-word !important;
-        word-wrap: break-word !important;
-      }
-      .print-page-footer { display: block !important; position: static !important; width: 100% !important; margin-top: 16px !important; text-align: center; font-size: 7pt; color: #475569; border-top: 1px solid #cbd5e1; padding-top: 4px; page-break-inside: avoid; }
-      #printAuditNotice.show-print { display: block !important; margin-top: 20px; border: 2px solid #0f172a; padding: 10px; background: #f8fafc; font-family: 'JetBrains Mono', monospace; font-size: 8pt; page-break-inside: avoid; }
+      .jsu-print-block { margin-bottom: 12px !important; page-break-inside: avoid !important; break-inside: avoid !important; }
+      .jsu-print-title { font-size: 8.2pt !important; font-weight: 800 !important; color: #0f172a !important; margin-bottom: 4px !important; page-break-after: avoid !important; break-after: avoid !important; }
+      .print-page-footer { display: block !important; position: fixed; bottom: 0; left: 0; right: 0; text-align: center; font-size: 7pt; color: #475569; border-top: 1px solid #cbd5e1; padding-top: 2px; page-break-inside: avoid !important; break-inside: avoid !important; }
+      #printAuditNotice.show-print { display: block !important; margin-top: 24px; border: 2px solid #0f172a; padding: 10px; background: #f8fafc; font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; page-break-inside: avoid !important; break-inside: avoid !important; }
     }
   </style>
 </head>
@@ -434,6 +420,10 @@
       <div class="header-actions">
         <button type="button" class="btn-action-light" onclick="openPbModal()">🏛️ Maklumat PB</button>
         <div id="auditBadge" onclick="openAuditModal()">🟢 Semua Seimbang</div>
+        <select id="printOrientationSelect" class="custom-select highlight-select" style="width:auto; font-size:0.75rem; padding:6px 10px;" title="Pilih orientasi cetakan">
+          <option value="portrait" selected>📄 Cetak Potret</option>
+          <option value="landscape">🖼️ Cetak Landskap</option>
+        </select>
         <button type="button" class="btn-action-primary" onclick="triggerPrintWithSetup()">🖨️ Cetak / PDF</button>
         <div class="session-badge">
           <span class="pulse-dot"></span>
@@ -633,11 +623,8 @@
           <tfoot>
             <tr id="rowSumCuAlignment" style="background:#e0e7ff; font-weight:800; color:#1e1b4b;">
               <td colspan="3" style="text-align:right; padding-right:12px;">JUMLAH:</td>
-              <td id="sumAsal">0</td>
-              <td id="sumDijajar">0</td>
-              <td id="sumKredit" style="font-size:0.86rem;">0.0</td>
-              <td id="sumPelarasan" class="no-print">0</td>
-              <td id="sumKreditBaharu" style="font-size:0.86rem;">0.0</td>
+              <td id="sumAsal">0</td><td id="sumDijajar">0</td><td id="sumKredit" style="font-size:0.86rem;">0.0</td>
+              <td id="sumPelarasan" class="no-print">0</td><td id="sumKreditBaharu" style="font-size:0.86rem;">0.0</td>
               <td id="sumBersemuka" style="background:#dbeafe; color:#1e3a8a;">0</td>
               <td id="sumKendiri" style="background:#fef3c7; color:#b45309;">0</td>
               <td id="sumPenilaian" style="background:#d1fae5; color:#065f46;">0</td>
@@ -766,9 +753,7 @@
 
   <script>
     const APP_CONFIG = { adiSyncAllCuSliders: true, adiAllowKendiri50: false, slapbAllowKendiri50: true };
-    const DATASET_CACHE_KEY = 'jpk_dataset_cache_v2';
-    const DATASET_CACHE_TTL_MS = 60 * 60 * 1000; // 1 jam
-    const DATASET_FETCH_TIMEOUT_MS = 25000; // 25 saat untuk balasan GAS yang agak lama
+    const DATASET_FETCH_TIMEOUT_MS = 25000;
 
     const matrixTahap = {
       "Tahap 1": { teras: 13, ca: 1, tvet: 1, pi: 0, li: 0, pa: 0, total: 15 },
@@ -808,153 +793,52 @@
     let allJsuOpen = false;
     let auditErrors = [];
     let isDataLoaded = false;
+    let localDbAlertShown = false;
 
     function safeGetStorage(k, f) { try { return localStorage.getItem(k) || f; } catch (e) { return f; } }
     function safeSetStorage(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
-    function readValidDatasetCache() {
+    function isLocalFileProtocol() {
       try {
-        const raw = localStorage.getItem(DATASET_CACHE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== 'object') return null;
-        if (Date.now() - Number(parsed.savedAt || 0) > DATASET_CACHE_TTL_MS) return null;
-        if (!parsed.payload || !Array.isArray(parsed.payload.noss) || parsed.payload.noss.length === 0) return null;
-        return parsed.payload;
+        return !window.location || window.location.protocol === 'file:';
       } catch (e) {
-        return null;
+        return true;
       }
     }
 
-    function writeDatasetCache(payload) {
-      try {
-        if (!payload || !Array.isArray(payload.noss) || payload.noss.length === 0) return;
-        localStorage.setItem(DATASET_CACHE_KEY, JSON.stringify({
-          savedAt: Date.now(),
-          payload: payload
-        }));
-      } catch (e) {}
+    function showLocalDatabaseBlockedNotice() {
+      if (localDbAlertShown) return;
+      localDbAlertShown = true;
+      alert(
+        "Akses Pangkalan Data Disekat:\n" +
+        "Aplikasi tidak dibenarkan mengakses pangkalan data apabila dibuka terus melalui fail tempatan (file://). Sila akses melalui pautan rasmi atas talian (https://)."
+      );
     }
 
-    function resolveDatasetEndpoints() {
-      const endpoints = [];
-      const primaryUrl = 'https://kalkulator-tauliahjpk.netlify.app/.netlify/functions/dataset';
-      endpoints.push(primaryUrl);
-      try {
-        const loc = window.location;
-        if (loc && (loc.protocol === 'https:' || loc.protocol === 'http:') && loc.origin) {
-          const sameOriginUrl = `${loc.origin}/.netlify/functions/dataset`;
-          if (!endpoints.includes(sameOriginUrl)) {
-            endpoints.push(sameOriginUrl);
-          }
-        }
-      } catch (e) {}
-      return endpoints;
-    }
-
-    function normalizeDatasetResponse(raw) {
-      if (!raw || typeof raw !== 'object') return null;
-      const root = (raw.status === 'success' && raw.data && typeof raw.data === 'object')
-        ? raw.data
-        : (raw.data && typeof raw.data === 'object' ? raw.data : raw);
-
-      const rawList = Array.isArray(root.nossList) ? root.nossList
-        : Array.isArray(root.noss) ? root.noss
-        : Array.isArray(root.programs) ? root.programs
-        : Array.isArray(root.programList) ? root.programList
-        : [];
-
-      if (!Array.isArray(rawList) || rawList.length === 0) return null;
-
-      const noss = [];
-      const jajar = {};
-      const waData = {};
-
-      rawList.forEach((item) => {
-        if (!item || typeof item !== 'object') return;
-        const code = String(item.code || item.kod || item.programCode || '').trim();
-        const name = String(item.name || item.nama || item.programName || '').trim();
-        const statusTahap = String(item.tahap || item.statusTahap || item.status || 'Bermula Tahap 2').trim();
-        if (!code) return;
-
-        if (code.toUpperCase() === "A011-001-2:2018" || code.toUpperCase() === "A011-001-3:2018") return;
-        noss.push({ code, name: name || code, statusTahap });
-
-        const rawCuList = Array.isArray(item.cuList) ? item.cuList
-          : Array.isArray(item.jajar) ? item.jajar
-          : Array.isArray(item.cu) ? item.cu
-          : [];
-
-        if (rawCuList.length > 0) {
-          jajar[code] = rawCuList.map((cuItem, idx) => {
-            const cCode = String(cuItem.code || cuItem.kodCu || `${code}-C${String(idx + 1).padStart(2, '0')}`).trim();
-            const cName = String(cuItem.name || cuItem.namaCu || cuItem.title || cCode).trim();
-            const asal = Number(cuItem.asal ?? cuItem.masaRaw ?? cuItem.jamAsal ?? cuItem.jam ?? 80) || 80;
-
-            const rawWAs = Array.isArray(cuItem.waList) ? cuItem.waList
-              : Array.isArray(cuItem.wa) ? cuItem.wa
-              : Array.isArray(cuItem.activities) ? cuItem.activities
-              : [];
-
-            if (rawWAs.length > 0) {
-              waData[cCode] = rawWAs.map((wItem, wIdx) => ({
-                noWa: String(wItem.noWa || wItem.code || `CU${idx + 1}-WA${wIdx + 1}`).trim(),
-                namaWa: String(wItem.namaWa || wItem.name || wItem.title || `Aktiviti Kerja ${wIdx + 1}`).trim(),
-                masa: Number(wItem.masa ?? wItem.jam ?? wItem.hours ?? 24) || 24
-              }));
-            }
-
-            return { code: cCode, name: cName, asal };
-          });
-        }
-      });
-
-      if (noss.length === 0) return null;
-
-      if (root.jajar && typeof root.jajar === 'object') {
-        Object.keys(root.jajar).forEach((k) => {
-          if (Array.isArray(root.jajar[k]) && root.jajar[k].length > 0 && !jajar[k]) {
-            jajar[k] = root.jajar[k].map((cuItem, idx) => ({
-              code: String(cuItem.code || cuItem.kodCu || `${k}-C${String(idx + 1).padStart(2, '0')}`).trim(),
-              name: String(cuItem.name || cuItem.namaCu || cuItem.title || cuItem.code || '').trim(),
-              asal: Number(cuItem.asal ?? cuItem.masaRaw ?? cuItem.jamAsal ?? cuItem.jam ?? 80) || 80
-            }));
-          }
-        });
+    function applyLocalFileLockdownUI() {
+      const inp = document.getElementById('kodProgram');
+      const dl = document.getElementById('programListDatalist');
+      if (dl) dl.innerHTML = '';
+      if (inp) {
+        inp.removeAttribute('list');
+        inp.value = '';
+        inp.disabled = true;
+        inp.placeholder = "Akses dataset melalui pautan rasmi atas talian...";
       }
-      if (root.waData && typeof root.waData === 'object') {
-        Object.keys(root.waData).forEach((k) => {
-          if (Array.isArray(root.waData[k]) && root.waData[k].length > 0 && !waData[k]) {
-            waData[k] = root.waData[k];
-          }
-        });
+      const namaDisp = document.getElementById('namaProgramDisplay');
+      if (namaDisp) namaDisp.innerText = "Sila akses melalui pautan rasmi atas talian...";
+      const tahapDisp = document.getElementById('statusTahapDisplay');
+      if (tahapDisp) tahapDisp.innerText = "-";
+      const tb = document.getElementById('cuTableBody');
+      if (tb) tb.innerHTML = '';
+      const planBody = document.getElementById('combinedPlanBody');
+      if (planBody) {
+        planBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:24px; color:#64748b;">Akses dataset secara terus melalui fail tempatan (file://) disekat.</td></tr>';
       }
-
-      return { noss, jajar, waData };
-    }
-
-    async function fetchDatasetFromEndpoints() {
-      const endpoints = resolveDatasetEndpoints();
-      for (let i = 0; i < endpoints.length; i++) {
-        const url = endpoints[i];
-        try {
-          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const timer = controller ? setTimeout(() => controller.abort(), DATASET_FETCH_TIMEOUT_MS) : null;
-          const res = await fetch(url, {
-            method: 'GET',
-            headers: { 'Accept': 'application/json' },
-            signal: controller ? controller.signal : undefined
-          });
-          if (timer) clearTimeout(timer);
-          if (!res.ok) continue;
-          const json = await res.json();
-          const normalized = normalizeDatasetResponse(json);
-          if (normalized && normalized.noss.length > 0) {
-            return normalized;
-          }
-        } catch (e) {}
+      const jsuCont = document.getElementById('jsuAccordionsContainer');
+      if (jsuCont) {
+        jsuCont.innerHTML = '<div style="padding:24px; text-align:center; color:#64748b; font-weight:700;">Akses dataset secara terus melalui fail tempatan (file://) disekat.</div>';
       }
-      return null;
     }
 
     let pbInfo = {
@@ -987,35 +871,118 @@
       runAuditCheck();
     }
 
-    function isLocalFileProtocol() {
+    function normalizeDatasetResponse(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      if (Array.isArray(raw.noss) && raw.noss.length > 0) {
+        return { noss: raw.noss, jajar: raw.jajar || {}, waData: raw.waData || {} };
+      }
+      const root = (raw.status === 'success' && raw.data && typeof raw.data === 'object')
+        ? raw.data
+        : (raw.data && typeof raw.data === 'object' ? raw.data : raw);
+      const rawList = Array.isArray(root.nossList) ? root.nossList
+        : Array.isArray(root.noss) ? root.noss
+        : Array.isArray(root.programs) ? root.programs : [];
+      if (!Array.isArray(rawList) || rawList.length === 0) return null;
+
+      const noss = [];
+      const jajar = {};
+      const waData = {};
+
+      rawList.forEach((item) => {
+        if (!item || typeof item !== 'object') return;
+        const code = String(item.code || item.kod || '').trim();
+        const name = String(item.name || item.nama || code).trim();
+        const statusTahap = String(item.tahap || item.statusTahap || 'Bermula Tahap 2').trim();
+        if (!code) return;
+        noss.push({ code, name, statusTahap });
+
+        const rawCuList = Array.isArray(item.cuList) ? item.cuList
+          : Array.isArray(item.jajar) ? item.jajar
+          : Array.isArray(item.cu) ? item.cu : [];
+        if (rawCuList.length > 0) {
+          jajar[code] = rawCuList.map((cuItem, idx) => {
+            const cCode = String(cuItem.code || cuItem.kodCu || `${code}-C${String(idx + 1).padStart(2, '0')}`).trim();
+            const cName = String(cuItem.name || cuItem.namaCu || cCode).trim();
+            const asal = Number(cuItem.asal ?? cuItem.masaRaw ?? cuItem.jamAsal ?? cuItem.jam ?? 80) || 80;
+            const rawWAs = Array.isArray(cuItem.waList) ? cuItem.waList
+              : Array.isArray(cuItem.wa) ? cuItem.wa : [];
+            if (rawWAs.length > 0) {
+              waData[cCode] = rawWAs.map((wItem, wIdx) => ({
+                noWa: String(wItem.noWa || wItem.code || `CU${idx + 1}-WA${wIdx + 1}`).trim(),
+                namaWa: String(wItem.namaWa || wItem.name || `Aktiviti Kerja ${wIdx + 1}`).trim(),
+                masa: Number(wItem.masa ?? wItem.jam ?? 24) || 24
+              }));
+            }
+            return { code: cCode, name: cName, asal };
+          });
+        }
+      });
+
+      if (root.jajar && typeof root.jajar === 'object') {
+        Object.keys(root.jajar).forEach((k) => {
+          if (Array.isArray(root.jajar[k]) && root.jajar[k].length > 0 && !jajar[k]) jajar[k] = root.jajar[k];
+        });
+      }
+      if (root.waData && typeof root.waData === 'object') {
+        Object.keys(root.waData).forEach((k) => {
+          if (Array.isArray(root.waData[k]) && root.waData[k].length > 0 && !waData[k]) waData[k] = root.waData[k];
+        });
+      }
+
+      return noss.length > 0 ? { noss, jajar, waData } : null;
+    }
+
+    async function fetchDatasetFromFunctionEndpoint() {
+      if (isLocalFileProtocol()) return null;
+      const endpoint = 'https://kalkulator-tauliahjpk.netlify.app/.netlify/functions/dataset';
       try {
-        return window.location && window.location.protocol === 'file:';
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), DATASET_FETCH_TIMEOUT_MS) : null;
+        const res = await fetch(endpoint, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          signal: controller ? controller.signal : undefined
+        });
+        if (timer) clearTimeout(timer);
+        if (!res.ok) return null;
+        const json = await res.json();
+        return normalizeDatasetResponse(json);
       } catch (e) {
-        return false;
+        return null;
       }
     }
 
-    window.onload = async function() {
+    window.onload = function() {
       initSessionTimer();
       updatePrintHeaderDisplay();
 
       if (isLocalFileProtocol()) {
-        populateProgramDatalistEmptyReady();
+        isDataLoaded = true;
+        applyLocalFileLockdownUI();
+        showLocalDatabaseBlockedNotice();
         return;
       }
 
-      const cached = readValidDatasetCache();
-      if (cached) {
-        onDataLoadedSuccess(cached);
-        return;
-      }
+      const timeoutId = setTimeout(() => {
+        if (!isDataLoaded) initMockData();
+      }, DATASET_FETCH_TIMEOUT_MS);
 
-      const loaded = await fetchDatasetFromEndpoints();
-      if (loaded) {
-        writeDatasetCache(loaded);
-        onDataLoadedSuccess(loaded);
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler((d) => { clearTimeout(timeoutId); onDataLoadedSuccess(d); })
+          .withFailureHandler(() => { clearTimeout(timeoutId); initMockData(); })
+          .getMasterDataFromSheet();
       } else {
-        populateProgramDatalistEmptyReady();
+        fetchDatasetFromFunctionEndpoint()
+          .then((d) => {
+            clearTimeout(timeoutId);
+            if (d && d.noss && d.noss.length > 0) {
+              onDataLoadedSuccess(d);
+            } else {
+              initMockData();
+            }
+          })
+          .catch(() => { clearTimeout(timeoutId); initMockData(); });
       }
     };
 
@@ -1036,6 +1003,9 @@
     }
 
     function triggerPrintWithSetup() {
+      const orient = document.getElementById('printOrientationSelect')?.value || 'portrait';
+      document.body.classList.toggle('print-landscape', orient === 'landscape');
+
       document.getElementById('printProgCodeDisplay').innerText = `Kod: ${document.getElementById('kodProgram')?.value.trim() || '-'}`;
       document.getElementById('printProgNameDisplay').innerText = `Program: ${document.getElementById('namaProgramDisplay')?.innerText || '-'}`;
 
@@ -1056,113 +1026,106 @@
       renderJsuTab();
       document.querySelectorAll('.cu-accordion-body').forEach(el => el.classList.add('open'));
       document.querySelectorAll('.cu-accordion-header span:last-child').forEach(s => s.innerText = '▲');
+
       const sumFirstTd = document.querySelector('#rowSumCuAlignment td:first-child');
       const prevColSpan = sumFirstTd ? sumFirstTd.getAttribute('colspan') : '3';
       if (sumFirstTd) sumFirstTd.setAttribute('colspan', '2');
 
-      const baharuGroupTh = document.querySelector('#tableCuAlignment thead tr:first-child th:nth-child(3)');
-      const prevBaharuSpan = baharuGroupTh ? baharuGroupTh.getAttribute('colspan') : '6';
-      if (baharuGroupTh) baharuGroupTh.setAttribute('colspan', '5');
-
-      const restorePrintLayout = () => {
+      const cleanupPrint = () => {
         if (sumFirstTd) sumFirstTd.setAttribute('colspan', prevColSpan || '3');
-        if (baharuGroupTh) baharuGroupTh.setAttribute('colspan', prevBaharuSpan || '6');
-        window.removeEventListener('afterprint', restorePrintLayout);
+        document.body.classList.remove('print-landscape');
+        window.removeEventListener('afterprint', cleanupPrint);
       };
-      window.addEventListener('afterprint', restorePrintLayout);
+      window.addEventListener('afterprint', cleanupPrint);
       setTimeout(() => {
         window.print();
-        setTimeout(restorePrintLayout, 500);
+        setTimeout(cleanupPrint, 500);
       }, 150);
     }
 
     function onDataLoadedSuccess(d) {
-      isDataLoaded = true;
       if (isLocalFileProtocol()) {
-        populateProgramDatalistEmptyReady();
+        isDataLoaded = true;
+        applyLocalFileLockdownUI();
+        showLocalDatabaseBlockedNotice();
         return;
       }
+      isDataLoaded = true;
       if (!d || !d.noss || d.noss.length === 0) {
         initMockData();
         return;
       }
-      dbNoss = filterExcludedDefaultCodes(d.noss);
+      dbNoss = d.noss;
       dbJajar = d.jajar || {};
       dbWaData = d.waData || {};
       populateProgramDatalist();
-    }
-
-    function filterExcludedDefaultCodes(list) {
-      const excluded = new Set(["A011-001-2:2018", "A011-001-3:2018"]);
-      if (!Array.isArray(list)) return [];
-      return list.filter(item => {
-        const codeStr = String(item?.code || "").trim().toUpperCase();
-        return !excluded.has(codeStr);
-      });
-    }
-
-    let localDbAlertShown = false;
-
-    function showLocalDatabaseBlockedNotice() {
-      if (localDbAlertShown) return;
-      localDbAlertShown = true;
-      alert(
-        "Sambungan Pangkalan Data Gagal:\n" +
-        "Akses dataset secara terus melalui fail tempatan (file://) disekat. Sila buka melalui pautan rasmi atas talian (https://) atau muat semula halaman."
-      );
-    }
-
-    function applyLocalFileLockdownUI() {
-      const inp = document.getElementById('kodProgram');
-      const dl = document.getElementById('programListDatalist');
-      if (dl) dl.innerHTML = '';
-      if (inp) {
-        inp.removeAttribute('list');
-        inp.value = '';
-        inp.disabled = true;
-        inp.placeholder = "Akses dataset melalui pautan rasmi atas talian...";
+      if (!document.getElementById('kodProgram').value) {
+        document.getElementById('kodProgram').value = dbNoss[0].code;
+        onProgramCodeSelect();
       }
-      const namaDisp = document.getElementById('namaProgramDisplay');
-      if (namaDisp) namaDisp.innerText = "Sila akses melalui pautan rasmi atas talian...";
-      const tahapDisp = document.getElementById('statusTahapDisplay');
-      if (tahapDisp) tahapDisp.innerText = "-";
-      const tb = document.getElementById('cuTableBody');
-      if (tb) tb.innerHTML = '';
-      const planBody = document.getElementById('combinedPlanBody');
-      if (planBody) {
-        planBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:24px; color:#64748b;">Akses dataset secara terus melalui fail tempatan (file://) disekat.</td></tr>';
-      }
-      const jsuCont = document.getElementById('jsuAccordionsContainer');
-      if (jsuCont) {
-        jsuCont.innerHTML = '<div style="padding:24px; text-align:center; color:#64748b; font-weight:700;">Akses dataset secara terus melalui fail tempatan (file://) disekat.</div>';
-      }
-    }
-
-    function populateProgramDatalistEmptyReady() {
-      isDataLoaded = true;
-      dbNoss = [];
-      dbJajar = {};
-      dbWaData = {};
-      if (isLocalFileProtocol()) {
-        applyLocalFileLockdownUI();
-        showLocalDatabaseBlockedNotice();
-      } else {
-        const tb = document.getElementById('cuTableBody');
-        if (tb) tb.innerHTML = '';
-        const inp = document.getElementById('kodProgram');
-        if (inp) {
-          inp.disabled = false;
-          inp.placeholder = "-- Sila Taip & Pilih Kod Program --";
-        }
-      }
-      runAuditCheck();
     }
 
     function initMockData() {
-      populateProgramDatalistEmptyReady();
+      if (isLocalFileProtocol()) {
+        isDataLoaded = true;
+        applyLocalFileLockdownUI();
+        showLocalDatabaseBlockedNotice();
+        return;
+      }
+      isDataLoaded = true;
+      dbNoss = [
+        { code: "0842-006-4:2020", name: "PENTADBIRAN PENGURUSAN KETENTERAMAN AWAM", statusTahap: "Bermula Tahap 4" },
+        { code: "A011-001-2:2018", name: "OPERASI FLORIKULTUR", statusTahap: "Bermula Tahap 2" },
+        { code: "A014-001-4:2017", name: "PENTADBIRAN PEMBANGUNAN LADANG TERNAKAN", statusTahap: "Tahap 4" }
+      ];
+      dbJajar = {
+        "0842-006-4:2020": [
+          { code: "0842-006-4:2020-C01", name: "PENTADBIRAN PENGURUSAN KETENTERAMAN AWAM/BENCANA", asal: 360 },
+          { code: "0842-006-4:2020-C02", name: "PELAKSANAAN PENCEGAHAN JENAYAH", asal: 360 }
+        ],
+        "A011-001-2:2018": [
+          { code: "A011-001-2:2018-C01", name: "PENYEDIAAN KAWASAN & TANAMAN FLORIKULTUR", asal: 120 }
+        ],
+        "A014-001-4:2017": [
+          { code: "A014-001-4:2017-C01", name: "PENTADBIRAN PEMBANGUNAN LADANG TERNAKAN", asal: 240 }
+        ]
+      };
+      dbWaData = {
+        "0842-006-4:2020-C01": [
+          { noWa: "CU1-WA1", namaWa: "Sediakan Keperluan & Perancangan Operasi", masa: 90 },
+          { noWa: "CU1-WA2", namaWa: "Sediakan Peralatan & Mesin", masa: 100 },
+          { noWa: "CU1-WA3", namaWa: "Laksanakan Operasi", masa: 90 },
+          { noWa: "CU1-WA4", namaWa: "Pemeriksaan Kualiti", masa: 80 }
+        ],
+        "0842-006-4:2020-C02": [
+          { noWa: "CU2-WA1", namaWa: "Atur penugasan rondaan.", masa: 144 },
+          { noWa: "CU2-WA2", namaWa: "Laksana Operasi Bersepadu.", masa: 108 },
+          { noWa: "CU2-WA3", namaWa: "Laksana mesyuarat berjadual bersama pemimpin masyarakat.", masa: 108 }
+        ],
+        "A011-001-2:2018-C01": [
+          { noWa: "CU1-WA1", namaWa: "Sediakan tapak & media tanaman.", masa: 40 },
+          { noWa: "CU1-WA2", namaWa: "Laksana penanaman & penjagaan tanaman.", masa: 50 },
+          { noWa: "CU1-WA3", namaWa: "Laksana penuaian & pengendalian pascatuai.", masa: 30 }
+        ],
+        "A014-001-4:2017-C01": [
+          { noWa: "CU1-WA1", namaWa: "Menilai perkembangan ladang ternakan", masa: 80 },
+          { noWa: "CU1-WA2", namaWa: "Sediakan jadual rancangan pembangunan ladang ternakan", masa: 80 },
+          { noWa: "CU1-WA3", namaWa: "Memantau pembangunan ladang ternakan", masa: 80 }
+        ]
+      };
+      populateProgramDatalist();
+      const inp = document.getElementById('kodProgram');
+      if (inp && !inp.value) {
+        inp.value = "0842-006-4:2020";
+        onProgramCodeSelect();
+      }
     }
 
     function populateProgramDatalist() {
+      if (isLocalFileProtocol()) {
+        applyLocalFileLockdownUI();
+        return;
+      }
       const inp = document.getElementById('kodProgram');
       const dl = document.getElementById('programListDatalist');
       if (!dl || !inp) return;
@@ -1213,6 +1176,11 @@
     }
 
     function onProgramCodeSelect() {
+      if (isLocalFileProtocol()) {
+        applyLocalFileLockdownUI();
+        showLocalDatabaseBlockedNotice();
+        return;
+      }
       const c = document.getElementById('kodProgram').value.trim();
       const p = dbNoss.find(x => x.code.toLowerCase() === c.toLowerCase());
       if (p) {
@@ -1278,7 +1246,12 @@
       let comp = (pCode || "") + "___" + cCode;
       if (dbWaData[comp] && dbWaData[comp].length > 0) return dbWaData[comp];
       for (let k in dbWaData) if (k.toLowerCase().includes(cCode.toLowerCase())) return dbWaData[k];
-      return [];
+      return [
+        { noWa: "CU1-WA1", namaWa: "Sediakan Keperluan & Perancangan Operasi", masa: 24 },
+        { noWa: "CU1-WA2", namaWa: "Sediakan Peralatan & Mesin", masa: 40 },
+        { noWa: "CU1-WA3", namaWa: "Laksanakan Operasi", masa: 24 },
+        { noWa: "CU1-WA4", namaWa: "Pemeriksaan Kualiti", masa: 24 }
+      ];
     }
 
     function renderCuTableRows(pCode) {
@@ -1287,12 +1260,11 @@
       tb.innerHTML = '';
       if (isLocalFileProtocol()) {
         applyLocalFileLockdownUI();
-        showLocalDatabaseBlockedNotice();
         return;
       }
       let cuList = filterCoreCuList(dbJajar[pCode] || []);
       if (cuList.length === 0) {
-        return;
+        cuList = [{ code: (pCode || "PROG") + "-C01", name: "PENYEDIAAN OPERASI UTAMA", asal: 80 }];
       }
 
       cuList.forEach((cu) => {
@@ -2567,6 +2539,11 @@
       const cont = document.getElementById('jsuAccordionsContainer');
       if (!cont) return;
       cont.innerHTML = '';
+
+      if (isLocalFileProtocol()) {
+        applyLocalFileLockdownUI();
+        return;
+      }
 
       const pCode = document.getElementById('kodProgram')?.value.trim() || "";
       const stat = document.getElementById('statusTahap')?.value || "Tahap 2";
