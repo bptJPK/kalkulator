@@ -58,7 +58,15 @@ exports.handler = async function(event, context) {
   }
 
   try {
-    const response = await fetch(GAS_URL, { redirect: "follow" });
+    const targetUrl = new URL(GAS_URL);
+    const qs = event.queryStringParameters || {};
+    ["type", "pCode", "cCode"].forEach((key) => {
+      if (qs[key] !== undefined && String(qs[key]).trim() !== "") {
+        targetUrl.searchParams.set(key, String(qs[key]).trim());
+      }
+    });
+
+    const response = await fetch(targetUrl.toString(), { redirect: "follow" });
     if (!response.ok) {
       return {
         statusCode: 502,
