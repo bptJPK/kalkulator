@@ -20,7 +20,7 @@
       --text-muted: #64748b;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
@@ -183,8 +183,28 @@
     table.data-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: center; }
     table.data-table th, table.data-table td { border: 1px solid #cbd5e1; padding: 8px 6px; }
 
-    #tableCuAlignment { width: 100%; border-collapse: collapse; table-layout: auto; }
-    #tableCuAlignment th, #tableCuAlignment td { box-sizing: border-box; }
+    #tableCuAlignment {
+      width: 100% !important;
+      max-width: 100% !important;
+      border-collapse: collapse !important;
+      table-layout: fixed !important;
+    }
+    #tableCuAlignment th,
+    #tableCuAlignment td {
+      box-sizing: border-box !important;
+      word-break: normal !important;
+      overflow-wrap: break-word !important;
+      vertical-align: middle !important;
+    }
+    #tableCuAlignment thead tr:nth-child(2) th {
+      font-size: 0.68rem !important;
+      line-height: 1.2 !important;
+      padding: 6px 4px !important;
+    }
+    #tableCuAlignment .col-nowrap-hdr {
+      white-space: nowrap !important;
+      overflow-wrap: normal !important;
+    }
 
     .th-navy-main { background: #1e3a8a; color: #ffffff; font-weight: 800; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.03em; }
     .th-navy-sub { background: #172554; color: #ffffff; font-weight: 700; font-size: 0.7rem; }
@@ -362,13 +382,14 @@
       .print-only-banner { display: block !important; margin-bottom: 8px !important; border-bottom: 2px solid #0f172a !important; padding-bottom: 4px !important; }
       .print-section-header { display: block !important; font-size: 9.5pt !important; font-weight: 800 !important; color: #1e3a8a !important; border-bottom: 1.5px solid #cbd5e1 !important; padding-bottom: 2px !important; margin: 8px 0 6px 0 !important; page-break-after: avoid !important; break-after: avoid !important; }
       .table-responsive { overflow: visible !important; border: none !important; box-shadow: none !important; width: 100% !important; max-width: 100% !important; }
-      table.data-table, table.table-jsu-compact { width: 100% !important; max-width: 100% !important; font-size: 6.8pt !important; border-collapse: collapse !important; box-sizing: border-box !important; }
+      table.data-table, table.table-jsu-compact { width: 100% !important; max-width: 100% !important; font-size: 6.6pt !important; border-collapse: collapse !important; box-sizing: border-box !important; }
       table.data-table thead, table.table-jsu-compact thead { display: table-header-group !important; }
       table.data-table tfoot, table.table-jsu-compact tfoot { display: table-footer-group !important; }
       table.data-table tr, table.data-table td, table.data-table th,
       table.table-jsu-compact tr, table.table-jsu-compact td, table.table-jsu-compact th,
       .cu-main-row, .wa-subrow {
         padding: 3px 2px !important;
+        word-break: normal !important;
         word-wrap: break-word !important;
         overflow-wrap: break-word !important;
         vertical-align: middle !important;
@@ -376,10 +397,22 @@
         break-inside: avoid !important;
         box-sizing: border-box !important;
       }
-      #tableCuAlignment { table-layout: fixed !important; width: 100% !important; max-width: 100% !important; }
+      #tableCuAlignment {
+        table-layout: fixed !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      #tableCuAlignment col.col-wa-toggle,
+      #tableCuAlignment col.col-pelarasan,
       #tableCuAlignment th.no-print,
       #tableCuAlignment td.no-print,
-      #tableCuAlignment #sumPelarasan { display: none !important; }
+      #tableCuAlignment #sumPelarasan {
+        display: none !important;
+      }
+      #tableCuAlignment thead tr:nth-child(2) th {
+        font-size: 6.2pt !important;
+        padding: 3px 2px !important;
+      }
       #tableCuAlignment tfoot tr { display: table-row !important; }
       #tableCuAlignment tfoot td:not(.no-print):not(#sumPelarasan) { display: table-cell !important; }
       .wa-subrow { display: none !important; }
@@ -617,38 +650,38 @@
       <div class="table-responsive">
         <table class="data-table" id="tableCuAlignment">
           <colgroup>
-            <col class="col-wa-toggle" style="width:36px;">
-            <col style="width:110px;">
-            <col>
-            <col style="width:62px;">
-            <col style="width:62px;">
-            <col style="width:58px;">
-            <col class="col-pelarasan" style="width:64px;">
-            <col style="width:64px;">
-            <col style="width:104px;">
-            <col style="width:104px;">
-            <col style="width:72px;">
-            <col style="width:74px;">
+            <col class="col-wa-toggle" style="width:3.5%;">
+            <col style="width:12.5%;">
+            <col style="width:22%;">
+            <col style="width:6.5%;">
+            <col style="width:6.5%;">
+            <col style="width:6.5%;">
+            <col class="col-pelarasan" style="width:6.5%;">
+            <col style="width:7%;">
+            <col style="width:10%;">
+            <col style="width:9.5%;">
+            <col style="width:8.5%;">
+            <col style="width:9%;">
           </colgroup>
           <thead>
             <tr>
-              <th colspan="3" class="th-navy-main">1. MODUL TERAS NOSS (CU TERAS SAHAJA)</th>
-              <th colspan="3" style="background:#f472b6; color:#0f172a; font-weight:800; font-size:0.75rem;">ASAL &amp; DIJAJAR</th>
+              <th colspan="3" id="thCuGroup" class="th-navy-main">1. MODUL TERAS NOSS (CU TERAS SAHAJA)</th>
+              <th colspan="3" id="thAsalGroup" style="background:#f472b6; color:#0f172a; font-weight:800; font-size:0.75rem;">ASAL &amp; DIJAJAR</th>
               <th colspan="6" id="thBaharuGroup" style="background:#10b981; color:#ffffff; font-weight:800; font-size:0.75rem;">BAHARU (DIJAJAR + PELARASAN)</th>
             </tr>
             <tr>
               <th class="th-navy-sub no-print">WA</th>
-              <th class="th-navy-sub" style="text-align:left;">KOD CU</th>
+              <th class="th-navy-sub col-nowrap-hdr" style="text-align:left;">KOD CU</th>
               <th class="th-navy-sub" style="text-align:left;">NAMA CU</th>
               <th class="th-navy-sub" style="background:#fbcfe8; color:#0f172a;">[A] JAM/%</th>
               <th class="th-navy-sub" style="background:#fbcfe8; color:#0f172a;">[B] DIJAJAR</th>
               <th class="th-navy-sub" style="background:#fbcfe8; color:#0f172a;">[C] KREDIT</th>
               <th class="th-navy-sub no-print" style="background:#6ee7b7; color:#064e3b;">[D] PELARASAN</th>
               <th class="th-navy-sub" style="background:#d1fae5; color:#064e3b;">KREDIT BAHARU</th>
-              <th class="th-navy-sub" style="background:#1e3a8a; color:white;">BERSEMUKA</th>
-              <th class="th-navy-sub" style="background:#d97706; color:white;">KENDIRI</th>
-              <th class="th-navy-sub" style="background:#047857; color:white;">PENILAIAN</th>
-              <th class="th-navy-sub" style="background:#0891b2; color:white;">[F] &Sigma; LATIHAN</th>
+              <th class="th-navy-sub col-nowrap-hdr" style="background:#1e3a8a; color:white;">BERSEMUKA</th>
+              <th class="th-navy-sub col-nowrap-hdr" style="background:#d97706; color:white;">KENDIRI</th>
+              <th class="th-navy-sub col-nowrap-hdr" style="background:#047857; color:white;">PENILAIAN</th>
+              <th class="th-navy-sub col-nowrap-hdr" style="background:#0891b2; color:white;">[F] &Sigma; LATIHAN</th>
             </tr>
           </thead>
           <tbody id="cuTableBody"></tbody>
@@ -995,6 +1028,7 @@
     window.onload = function() {
       initSessionTimer();
       updatePrintHeaderDisplay();
+      syncAlignmentSpans(false);
 
       if (isLocalFileProtocol()) {
         isDataLoaded = true;
@@ -1042,7 +1076,7 @@
       document.getElementById('printPbAddressDisplay').innerText = `Alamat: ${pbInfo.address || '-'}`;
     }
 
-    function syncAlignmentPrintSpans(isPrinting) {
+    function syncAlignmentSpans(isPrinting) {
       const baharuGroupTh = document.getElementById('thBaharuGroup');
       const sumFirstTd = document.querySelector('#rowSumCuAlignment td:first-child');
       if (isPrinting) {
@@ -1073,12 +1107,12 @@
       calculateAll();
       renderTab3All();
       renderJsuTab();
-      syncAlignmentPrintSpans(true);
+      syncAlignmentSpans(true);
       document.querySelectorAll('.cu-accordion-body').forEach(el => el.classList.add('open'));
       document.querySelectorAll('.cu-accordion-header span:last-child').forEach(s => s.innerText = '▲');
 
       const cleanupPrint = () => {
-        syncAlignmentPrintSpans(false);
+        syncAlignmentSpans(false);
         window.removeEventListener('afterprint', cleanupPrint);
       };
       window.addEventListener('afterprint', cleanupPrint);
@@ -1286,17 +1320,17 @@
         tr.setAttribute('data-cucode', cu.code);
         tr.innerHTML = `
           <td class="no-print"><button type="button" class="btn-circle-toggle" id="btn-toggle-${cu.code}" onclick="toggleWaAccordion('${cu.code}')"><span>▼</span></button></td>
-          <td style="text-align:left; font-weight:700; font-family:'JetBrains Mono',monospace; font-size:0.75rem;">${cu.code}</td>
-          <td style="text-align:left; font-weight:600;">${cu.name} <span style="font-size:0.72rem; color:#64748b; font-weight:normal;">(${waCount} WA)</span></td>
+          <td style="text-align:left; font-weight:700; font-family:'JetBrains Mono',monospace; font-size:0.72rem;">${cu.code}</td>
+          <td style="text-align:left; font-weight:600;">${cu.name} <span style="font-size:0.7rem; color:#64748b; font-weight:normal;">(${waCount} WA)</span></td>
           <td class="cu-asal" style="background:#fce7f3; font-weight:700;">${cu.asal || 80}</td>
           <td class="cu-dijajar" style="background:#fce7f3; font-weight:700;">0</td>
           <td class="cu-kredit" style="background:#fce7f3; font-weight:700;">0.0</td>
           <td class="no-print" style="background:#ecfdf5;"><select class="custom-select highlight-select cu-pelarasan" style="font-size:0.75rem; padding:2px;" onchange="onPelarasanChange()"><option value="-1">-1</option><option value="0" selected>0</option><option value="1">+1</option></select></td>
           <td class="cu-kredit-baharu" style="background:#d1fae5; font-weight:800; color:#064e3b;">0.0</td>
-          <td style="background:#eff6ff;"><div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:800; margin-bottom:2px; gap:2px;"><span class="cu-jam-semuka" style="color:#1d4ed8; white-space:nowrap;">0 jam</span><span class="val-semuka" style="color:#1e40af; white-space:nowrap;">95%</span></div><input type="range" class="slider-compact slider-semuka no-print" oninput="onSliderSemukaInput('${cu.code}', this.value)"></td>
-          <td style="background:#fffbeb;"><div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:800; margin-bottom:2px; gap:2px;"><span class="cu-jam-kendiri" style="color:#b45309; white-space:nowrap;">0 jam</span><span class="val-kendiri" style="color:#b45309; white-space:nowrap;">0%</span></div><input type="range" class="slider-compact slider-amber slider-kendiri no-print" oninput="onSliderKendiriInput('${cu.code}', this.value)"></td>
-          <td style="background:#ecfdf5;"><div class="cu-jam-penilaian" style="font-weight:800; color:#047857; font-size:0.74rem; white-space:nowrap;">0 jam</div><div class="val-penilaian" style="font-size:0.68rem; font-weight:700; color:#059669;">5%</div></td>
-          <td class="cu-f" style="background:#cffafe; font-weight:800; color:#0e7490; font-size:0.82rem; white-space:nowrap;">0</td>
+          <td style="background:#eff6ff;"><div style="display:flex; justify-content:space-between; font-size:0.7rem; font-weight:800; margin-bottom:2px; gap:2px;"><span class="cu-jam-semuka" style="color:#1d4ed8; white-space:nowrap;">0 jam</span><span class="val-semuka" style="color:#1e40af; white-space:nowrap;">95%</span></div><input type="range" class="slider-compact slider-semuka no-print" oninput="onSliderSemukaInput('${cu.code}', this.value)"></td>
+          <td style="background:#fffbeb;"><div style="display:flex; justify-content:space-between; font-size:0.7rem; font-weight:800; margin-bottom:2px; gap:2px;"><span class="cu-jam-kendiri" style="color:#b45309; white-space:nowrap;">0 jam</span><span class="val-kendiri" style="color:#b45309; white-space:nowrap;">0%</span></div><input type="range" class="slider-compact slider-amber slider-kendiri no-print" oninput="onSliderKendiriInput('${cu.code}', this.value)"></td>
+          <td style="background:#ecfdf5;"><div class="cu-jam-penilaian" style="font-weight:800; color:#047857; font-size:0.72rem; white-space:nowrap;">0 jam</div><div class="val-penilaian" style="font-size:0.68rem; font-weight:700; color:#059669;">5%</div></td>
+          <td class="cu-f" style="background:#cffafe; font-weight:800; color:#0e7490; font-size:0.8rem; white-space:nowrap;">0</td>
         `;
         tb.appendChild(tr);
 
