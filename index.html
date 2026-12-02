@@ -20,7 +20,7 @@
       --text-muted: #64748b;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
@@ -766,8 +766,9 @@
 
   <script>
     const APP_CONFIG = { adiSyncAllCuSliders: true, adiAllowKendiri50: false, slapbAllowKendiri50: true };
-    const DATASET_CACHE_KEY = 'jpk_dataset_cache_v1';
+    const DATASET_CACHE_KEY = 'jpk_dataset_cache_v2';
     const DATASET_CACHE_TTL_MS = 60 * 60 * 1000; // 1 jam
+    const DATASET_FETCH_TIMEOUT_MS = 25000; // 25 saat untuk balasan GAS yang agak lama
 
     const matrixTahap = {
       "Tahap 1": { teras: 13, ca: 1, tvet: 1, pi: 0, li: 0, pa: 0, total: 15 },
@@ -837,16 +838,17 @@
 
     function resolveDatasetEndpoints() {
       const endpoints = [];
+      const primaryUrl = 'https://kalkulator-tauliahjpk.netlify.app/.netlify/functions/dataset';
+      endpoints.push(primaryUrl);
       try {
         const loc = window.location;
         if (loc && (loc.protocol === 'https:' || loc.protocol === 'http:') && loc.origin) {
-          endpoints.push(`${loc.origin}/.netlify/functions/dataset`);
+          const sameOriginUrl = `${loc.origin}/.netlify/functions/dataset`;
+          if (!endpoints.includes(sameOriginUrl)) {
+            endpoints.push(sameOriginUrl);
+          }
         }
       } catch (e) {}
-      const fallbackUrl = 'https://kalkulator-tauliahjpk.netlify.app/.netlify/functions/dataset';
-      if (!endpoints.includes(fallbackUrl)) {
-        endpoints.push(fallbackUrl);
-      }
       return endpoints;
     }
 
@@ -937,7 +939,7 @@
         const url = endpoints[i];
         try {
           const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
+          const timer = controller ? setTimeout(() => controller.abort(), DATASET_FETCH_TIMEOUT_MS) : null;
           const res = await fetch(url, {
             method: 'GET',
             headers: { 'Accept': 'application/json' },
