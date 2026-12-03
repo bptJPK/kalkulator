@@ -206,6 +206,27 @@
       overflow-wrap: normal !important;
     }
 
+    .pnp-stack-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      margin-bottom: 3px;
+      line-height: 1.15;
+    }
+    .pnp-stack-jam {
+      font-size: 0.72rem;
+      font-weight: 800;
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
+    .pnp-stack-pct {
+      font-size: 0.68rem;
+      font-weight: 800;
+      white-space: normal;
+    }
+
     .th-navy-main { background: #1e3a8a; color: #ffffff; font-weight: 800; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.03em; }
     .th-navy-sub { background: #172554; color: #ffffff; font-weight: 700; font-size: 0.7rem; }
 
@@ -419,7 +440,8 @@
       #tableCuAlignment col.col-kendiri { width: 6% !important; }
       #tableCuAlignment col.col-penilaian { width: 7% !important; }
       #tableCuAlignment col.col-f { width: 8% !important; }
-
+      #tableCuAlignment .pnp-stack-jam { font-size: 6.4pt !important; }
+      #tableCuAlignment .pnp-stack-pct { font-size: 6.0pt !important; }
       #tableCuAlignment thead tr:nth-child(2) th {
         font-size: 6.2pt !important;
         padding: 3px 2px !important;
@@ -833,7 +855,6 @@
   <script>
     const APP_CONFIG = { adiSyncAllCuSliders: true, adiAllowKendiri50: false, slapbAllowKendiri50: true };
     const DATASET_FETCH_TIMEOUT_MS = 25000;
-    const DATASET_ENDPOINT_URL = 'https://kalkulator-tauliahjpk.netlify.app/.netlify/functions/dataset';
 
     const matrixTahap = {
       "Tahap 1": { teras: 13, ca: 1, tvet: 1, pi: 0, li: 0, pa: 0, total: 15 },
@@ -863,9 +884,6 @@
     };
 
     let dbNoss = [], dbJajar = {}, dbWaData = {};
-    let waLoadedScope = new Set();
-    let waLoadingPromise = null;
-
     let cuPnpSettings = {}, waOffsets = {}, waSemukaEdits = {}, matrixManualEditsTeori = {}, matrixManualEditsAmali = {}, combinedPlanTitles = {}, sessionSplitOverrides = {};
     let jsuKetEdits = {}, jsuPerformanceTicks = {}, jsuSubjSelections = {}, jsuDisplayMode = {};
     let openWaAccordions = new Set();
@@ -902,7 +920,6 @@
       dbNoss = [];
       dbJajar = {};
       dbWaData = {};
-      waLoadedScope.clear();
       const inp = document.getElementById('kodProgram');
       const dl = document.getElementById('programListDatalist');
       if (dl) dl.innerHTML = '';
@@ -960,30 +977,6 @@
       runAuditCheck();
     }
 
-    function normalizeWaItem(wItem, wIdx, cCode) {
-      if (!wItem || typeof wItem !== 'object') return null;
-      const noWa = String(wItem.noWa || wItem.code || wItem.n || wItem.kodWa || wItem.k || `CU-WA${wIdx + 1}`).trim();
-      const kodWa = String(wItem.kodWa || wItem.k || noWa).trim();
-      const namaWa = String(wItem.namaWa || wItem.name || wItem.w || `Aktiviti Kerja ${wIdx + 1}`).trim();
-      const masa = Number(wItem.masa ?? wItem.jam ?? wItem.m ?? 24) || 24;
-      if (!namaWa) return null;
-      return { noWa, kodWa, namaWa, masa };
-    }
-
-    function mergeWaDataMap(incomingWaMap) {
-      if (!incomingWaMap || typeof incomingWaMap !== 'object') return;
-      Object.keys(incomingWaMap).forEach((key) => {
-        const list = incomingWaMap[key];
-        if (!Array.isArray(list)) return;
-        const normalized = list
-          .map((it, idx) => normalizeWaItem(it, idx, key))
-          .filter(Boolean);
-        if (normalized.length > 0) {
-          dbWaData[key] = normalized;
-        }
-      });
-    }
-
     function normalizeDatasetResponse(raw) {
       if (!raw || typeof raw !== 'object') return null;
       if (Array.isArray(raw.noss) && raw.noss.length > 0) {
@@ -1020,9 +1013,11 @@
             const rawWAs = Array.isArray(cuItem.waList) ? cuItem.waList
               : Array.isArray(cuItem.wa) ? cuItem.wa : [];
             if (rawWAs.length > 0) {
-              waData[cCode] = rawWAs
-                .map((wItem, wIdx) => normalizeWaItem(wItem, wIdx, cCode))
-                .filter(Boolean);
+              waData[cCode] = rawWAs.map((wItem, wIdx) => ({
+                noWa: String(wItem.noWa || wItem.code || `CU${idx + 1}-WA${wIdx + 1}`).trim(),
+                namaWa: String(wItem.namaWa || wItem.name || `Aktiviti Kerja ${wIdx + 1}`).trim(),
+                masa: Number(wItem.masa ?? wItem.jam ?? 24) || 24
+              }));
             }
             return { code: cCode, name: cName, asal };
           });
@@ -1031,25 +1026,31 @@
 
       if (root.jajar && typeof root.jajar === 'object') {
         Object.keys(root.jajar).forEach((k) => {
-          if (Array.isArray(root.jajar[k]) && root.jajar[k].length > 0 && !jajar[k]) jajar[k] = root.jajar[k];
+          if (Array.isArray(root.jajar[k]) && root.jajar[k].length > 0 && !jajar[k]) {
+            jajar[k] = root.jajar[k].map((cuItem, idx) => {
+              if (!cuItem || typeof cuItem !== 'object') return cuItem;
+              const cCode = String(cuItem.code || cuItem.kodCu || `${k}-C${String(idx + 1).padStart(2, '0')}`).trim();
+              const cName = String(cuItem.name || cuItem.namaCu || cCode).trim();
+              const rawJam = cuItem.asal ?? cuItem.masaRaw ?? cuItem.jamAsal ?? cuItem.jam;
+              const parsedJam = parseFloat(String(rawJam ?? '').replace(/[^\d.,-]/g, '').replace(',', '.'));
+              const asal = (!isNaN(parsedJam) && parsedJam > 0) ? parsedJam : 80;
+              return { code: cCode, name: cName, asal };
+            });
+          }
         });
       }
       if (root.waData && typeof root.waData === 'object') {
         Object.keys(root.waData).forEach((k) => {
-          if (Array.isArray(root.waData[k]) && root.waData[k].length > 0) {
-            waData[k] = root.waData[k]
-              .map((wItem, wIdx) => normalizeWaItem(wItem, wIdx, k))
-              .filter(Boolean);
-          }
+          if (Array.isArray(root.waData[k]) && root.waData[k].length > 0 && !waData[k]) waData[k] = root.waData[k];
         });
       }
 
       return noss.length > 0 ? { noss, jajar, waData } : null;
     }
 
-    async function fetchDatasetFromFunctionEndpoint(queryParams = '') {
+    async function fetchDatasetFromFunctionEndpoint() {
       if (isLocalFileProtocol()) return null;
-      const endpoint = DATASET_ENDPOINT_URL + (queryParams ? `?${queryParams}` : '');
+      const endpoint = 'https://kalkulator-tauliahjpk.netlify.app/.netlify/functions/dataset';
       try {
         const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const timer = controller ? setTimeout(() => controller.abort(), DATASET_FETCH_TIMEOUT_MS) : null;
@@ -1060,87 +1061,10 @@
         });
         if (timer) clearTimeout(timer);
         if (!res.ok) return null;
-        return await res.json();
+        const json = await res.json();
+        return normalizeDatasetResponse(json);
       } catch (e) {
         return null;
-      }
-    }
-
-    function hasWaLoadedForProgram(pCode) {
-      if (!pCode) return waLoadedScope.has('__ALL__');
-      if (waLoadedScope.has('__ALL__') || waLoadedScope.has(pCode)) return true;
-      const cuList = filterCoreCuList(dbJajar[pCode] || []);
-      if (cuList.length > 0 && cuList.every(cu => Array.isArray(dbWaData[cu.code]) && dbWaData[cu.code].length > 0)) {
-        waLoadedScope.add(pCode);
-        return true;
-      }
-      return false;
-    }
-
-    async function ensureWaLoaded(pCode = '') {
-      if (isLocalFileProtocol()) return false;
-      const targetProg = String(pCode || document.getElementById('kodProgram')?.value || '').trim();
-      if (hasWaLoadedForProgram(targetProg)) return true;
-
-      if (waLoadingPromise) {
-        await waLoadingPromise;
-        return hasWaLoadedForProgram(targetProg);
-      }
-
-      waLoadingPromise = (async () => {
-        try {
-          if (typeof google !== 'undefined' && google.script && google.script.run) {
-            await new Promise((resolve) => {
-              google.script.run
-                .withSuccessHandler((res) => {
-                  const root = (res && res.status === 'success' && res.data) ? res.data : res;
-                  if (root && root.waData) mergeWaDataMap(root.waData);
-                  waLoadedScope.add('__ALL__');
-                  resolve();
-                })
-                .withFailureHandler(() => resolve())
-                .getWaDataFromSheet ? google.script.run.getWaDataFromSheet() : resolve();
-            });
-            return;
-          }
-
-          let json = null;
-          if (targetProg) {
-            json = await fetchDatasetFromFunctionEndpoint(`type=wa&pCode=${encodeURIComponent(targetProg)}`);
-          }
-          let root = (json && json.status === 'success' && json.data) ? json.data : json;
-          let mapCandidate = root && root.waData ? root.waData : null;
-
-          if (!mapCandidate || Object.keys(mapCandidate).length === 0) {
-            json = await fetchDatasetFromFunctionEndpoint('type=wa');
-            root = (json && json.status === 'success' && json.data) ? json.data : json;
-            mapCandidate = root && root.waData ? root.waData : null;
-            if (mapCandidate && Object.keys(mapCandidate).length > 0) {
-              mergeWaDataMap(mapCandidate);
-              waLoadedScope.add('__ALL__');
-            }
-          } else {
-            mergeWaDataMap(mapCandidate);
-            if (targetProg) waLoadedScope.add(targetProg);
-          }
-        } finally {
-          waLoadingPromise = null;
-        }
-      })();
-
-      await waLoadingPromise;
-      return hasWaLoadedForProgram(targetProg);
-    }
-
-    async function refreshViewsAfterWaLoad(pCode) {
-      const activePanel = document.querySelector('.tab-content-panel.active')?.id || 'tab1Content';
-      renderCuTableRows(pCode);
-      calculateAll();
-      if (activePanel === 'tab3Content' || document.getElementById('combinedPlanBody')?.children.length) {
-        renderTab3All();
-      }
-      if (activePanel === 'tab4Content' || document.getElementById('jsuAccordionsContainer')?.children.length) {
-        renderJsuTab();
       }
     }
 
@@ -1167,9 +1091,8 @@
           .getMasterDataFromSheet();
       } else {
         fetchDatasetFromFunctionEndpoint()
-          .then((rawJson) => {
+          .then((d) => {
             clearTimeout(timeoutId);
-            const d = normalizeDatasetResponse(rawJson);
             if (d && d.noss && d.noss.length > 0) {
               onDataLoadedSuccess(d);
             } else {
@@ -1208,14 +1131,9 @@
       }
     }
 
-    async function triggerPrintWithSetup() {
-      const pCode = document.getElementById('kodProgram')?.value.trim() || '-';
-      document.getElementById('printProgCodeDisplay').innerText = `Kod: ${pCode}`;
+    function triggerPrintWithSetup() {
+      document.getElementById('printProgCodeDisplay').innerText = `Kod: ${document.getElementById('kodProgram')?.value.trim() || '-'}`;
       document.getElementById('printProgNameDisplay').innerText = `Program: ${document.getElementById('namaProgramDisplay')?.innerText || '-'}`;
-
-      if (pCode && pCode !== '-') {
-        await ensureWaLoaded(pCode);
-      }
 
       const printNotice = document.getElementById('printAuditNotice');
       if (auditErrors.length > 0) {
@@ -1261,11 +1179,7 @@
       }
       dbNoss = d.noss;
       dbJajar = d.jajar || {};
-      dbWaData = {};
-      waLoadedScope.clear();
-      if (d.waData && Object.keys(d.waData).length > 0) {
-        mergeWaDataMap(d.waData);
-      }
+      dbWaData = d.waData || {};
       populateProgramDatalist();
       if (!document.getElementById('kodProgram').value && dbNoss[0]?.code) {
         document.getElementById('kodProgram').value = dbNoss[0].code;
@@ -1278,7 +1192,6 @@
       dbNoss = [];
       dbJajar = {};
       dbWaData = {};
-      waLoadedScope.clear();
       if (isLocalFileProtocol()) {
         applyLocalFileLockdownUI();
         showLocalDatabaseBlockedNotice();
@@ -1375,14 +1288,6 @@
       calculateAll();
       renderTab3All();
       renderJsuTab();
-
-      if (c && !hasWaLoadedForProgram(c)) {
-        ensureWaLoaded(c).then(() => {
-          if ((document.getElementById('kodProgram')?.value.trim() || '') === c) {
-            refreshViewsAfterWaLoad(c);
-          }
-        });
-      }
     }
 
     function onToggleKendiriChange() {
@@ -1414,7 +1319,7 @@
       calculateAll();
     }
 
-    async function switchMainTab(id) {
+    function switchMainTab(id) {
       document.querySelectorAll('.tab-content-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab-nav-btn').forEach(b => b.classList.remove('active'));
       const targetPanel = document.getElementById(id);
@@ -1423,11 +1328,6 @@
       const tabNumber = id.replace('tab', '').replace('Content', '');
       const activeBtn = document.getElementById('btnTab' + tabNumber);
       if (activeBtn) activeBtn.classList.add('active');
-
-      const pCode = document.getElementById('kodProgram')?.value.trim() || "";
-      if ((id === 'tab3Content' || id === 'tab4Content') && pCode && !hasWaLoadedForProgram(pCode)) {
-        await ensureWaLoaded(pCode);
-      }
 
       if (id === 'tab3Content') renderTab3All();
       if (id === 'tab4Content') renderJsuTab();
@@ -1470,8 +1370,8 @@
           <td class="cu-kredit" style="background:#fce7f3; font-weight:700;">0.0</td>
           <td class="no-print" style="background:#ecfdf5;"><select class="custom-select highlight-select cu-pelarasan" style="font-size:0.75rem; padding:2px;" onchange="onPelarasanChange()"><option value="-1">-1</option><option value="0" selected>0</option><option value="1">+1</option></select></td>
           <td class="cu-kredit-baharu" style="background:#d1fae5; font-weight:800; color:#064e3b;">0.0</td>
-          <td style="background:#eff6ff;"><div style="display:flex; justify-content:space-between; font-size:0.7rem; font-weight:800; margin-bottom:2px; gap:2px;"><span class="cu-jam-semuka" style="color:#1d4ed8; white-space:nowrap;">0 jam</span><span class="val-semuka" style="color:#1e40af; white-space:nowrap;">95%</span></div><input type="range" class="slider-compact slider-semuka no-print" oninput="onSliderSemukaInput('${cu.code}', this.value)"></td>
-          <td style="background:#fffbeb;"><div style="display:flex; justify-content:space-between; font-size:0.7rem; font-weight:800; margin-bottom:2px; gap:2px;"><span class="cu-jam-kendiri" style="color:#b45309; white-space:nowrap;">0 jam</span><span class="val-kendiri" style="color:#b45309; white-space:nowrap;">0%</span></div><input type="range" class="slider-compact slider-amber slider-kendiri no-print" oninput="onSliderKendiriInput('${cu.code}', this.value)"></td>
+          <td style="background:#eff6ff;"><div class="pnp-stack-cell"><span class="pnp-stack-jam cu-jam-semuka" style="color:#1d4ed8;">0 jam</span><span class="pnp-stack-pct val-semuka" style="color:#1e40af;">95%</span></div><input type="range" class="slider-compact slider-semuka no-print" oninput="onSliderSemukaInput('${cu.code}', this.value)"></td>
+          <td style="background:#fffbeb;"><div class="pnp-stack-cell"><span class="pnp-stack-jam cu-jam-kendiri" style="color:#b45309;">0 jam</span><span class="pnp-stack-pct val-kendiri" style="color:#b45309;">0%</span></div><input type="range" class="slider-compact slider-amber slider-kendiri no-print" oninput="onSliderKendiriInput('${cu.code}', this.value)"></td>
           <td style="background:#ecfdf5;"><div class="cu-jam-penilaian" style="font-weight:800; color:#047857; font-size:0.72rem; white-space:nowrap;">0 jam</div><div class="val-penilaian" style="font-size:0.68rem; font-weight:700; color:#059669;">5%</div></td>
           <td class="cu-f" style="background:#cffafe; font-weight:800; color:#0e7490; font-size:0.8rem; white-space:nowrap;">0</td>
         `;
@@ -1526,7 +1426,7 @@
       });
     }
 
-    async function toggleWaAccordion(cCode) {
+    function toggleWaAccordion(cCode) {
       const r = document.getElementById(`wa-row-${cCode}`), b = document.getElementById(`btn-toggle-${cCode}`);
       if (!r) return;
       const isOpen = r.classList.contains('active');
@@ -1546,11 +1446,6 @@
         openWaAccordions.add(cCode);
         r.classList.add('active');
         if (b) b.querySelector('span').innerText = '▲';
-        const pCode = document.getElementById('kodProgram')?.value.trim() || "";
-        if (!hasWaLoadedForProgram(pCode)) {
-          await ensureWaLoaded(pCode);
-          refreshViewsAfterWaLoad(pCode);
-        }
       } else {
         openWaAccordions.delete(cCode);
         r.classList.remove('active');
