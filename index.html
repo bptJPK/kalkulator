@@ -1048,6 +1048,116 @@
       return noss.length > 0 ? { noss, jajar, waData } : null;
     }
 
+    const DATASET_ENDPOINT_URL = 'https://kalkulator-tauliahjpk.netlify.app/.netlify/functions/dataset';
+    let waLoadedScope = new Set();
+    let waLoadingPromise = null;
+
+    function normalizeWaItem(wItem, wIdx) {
+      if (!wItem || typeof wItem !== 'object') return null;
+      const noWa = String(wItem.noWa || wItem.code || wItem.n || wItem.kodWa || wItem.k || `CU-WA${wIdx + 1}`).trim();
+      const kodWa = String(wItem.kodWa || wItem.k || noWa).trim();
+      const namaWa = String(wItem.namaWa || wItem.name || wItem.w || `Aktiviti Kerja ${wIdx + 1}`).trim();
+      const masa = Number(wItem.masa ?? wItem.jam ?? wItem.m ?? 24) || 24;
+      if (!namaWa) return null;
+      return { noWa, kodWa, namaWa, masa };
+    }
+
+    function mergeWaDataMap(incomingWaMap) {
+      if (!incomingWaMap || typeof incomingWaMap !== 'object') return;
+      Object.keys(incomingWaMap).forEach((key) => {
+        const list = incomingWaMap[key];
+        if (!Array.isArray(list)) return;
+        const normalized = list
+          .map((it, idx) => normalizeWaItem(it, idx))
+          .filter(Boolean);
+        if (normalized.length > 0) {
+          dbWaData[key] = normalized;
+        }
+      });
+    }
+
+    function hasWaLoadedForProgram(pCode) {
+      if (!pCode) return waLoadedScope.has('__ALL__');
+      if (waLoadedScope.has('__ALL__') || waLoadedScope.has(pCode)) return true;
+      const cuList = filterCoreCuList(dbJajar[pCode] || []);
+      if (cuList.length > 0 && cuList.every(cu => Array.isArray(dbWaData[cu.code]) && dbWaData[cu.code].length > 0)) {
+        waLoadedScope.add(pCode);
+        return true;
+      }
+      return false;
+    }
+
+    async function fetchWaEndpoint(queryParams = '') {
+      if (isLocalFileProtocol()) return null;
+      const url = DATASET_ENDPOINT_URL + (queryParams ? `?${queryParams}` : '');
+      try {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), DATASET_FETCH_TIMEOUT_MS) : null;
+        const res = await fetch(url, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          signal: controller ? controller.signal : undefined
+        });
+        if (timer) clearTimeout(timer);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function ensureWaLoaded(pCode = '') {
+      if (isLocalFileProtocol()) return false;
+      const targetProg = String(pCode || document.getElementById('kodProgram')?.value || '').trim();
+      if (hasWaLoadedForProgram(targetProg)) return true;
+
+      if (waLoadingPromise) {
+        await waLoadingPromise;
+        return hasWaLoadedForProgram(targetProg);
+      }
+
+      waLoadingPromise = (async () => {
+        try {
+          let json = null;
+          if (targetProg) {
+            json = await fetchWaEndpoint(`type=wa&pCode=${encodeURIComponent(targetProg)}`);
+          }
+          let root = (json && json.status === 'success' && json.data) ? json.data : json;
+          let mapCandidate = root && root.waData ? root.waData : null;
+
+          if (!mapCandidate || Object.keys(mapCandidate).length === 0) {
+            json = await fetchWaEndpoint('type=wa');
+            root = (json && json.status === 'success' && json.data) ? json.data : json;
+            mapCandidate = root && root.waData ? root.waData : null;
+            if (mapCandidate && Object.keys(mapCandidate).length > 0) {
+              mergeWaDataMap(mapCandidate);
+              waLoadedScope.add('__ALL__');
+            }
+          } else {
+            mergeWaDataMap(mapCandidate);
+            if (targetProg) waLoadedScope.add(targetProg);
+          }
+        } finally {
+          waLoadingPromise = null;
+        }
+      })();
+
+      await waLoadingPromise;
+      return hasWaLoadedForProgram(targetProg);
+    }
+
+    function refreshViewsAfterWaLoad(pCode) {
+      const activePanel = document.querySelector('.tab-content-panel.active')?.id || 'tab1Content';
+      renderCuTableRows(pCode);
+      calculateAll();
+      if (activePanel === 'tab3Content' || document.getElementById('combinedPlanBody')?.children.length) {
+        renderTab3All();
+      }
+      if (activePanel === 'tab4Content' || document.getElementById('jsuAccordionsContainer')?.children.length) {
+        renderJsuTab();
+      }
+    }
+
     async function fetchDatasetFromFunctionEndpoint() {
       if (isLocalFileProtocol()) return null;
       const endpoint = 'https://kalkulator-tauliahjpk.netlify.app/.netlify/functions/dataset';
@@ -1131,9 +1241,14 @@
       }
     }
 
-    function triggerPrintWithSetup() {
-      document.getElementById('printProgCodeDisplay').innerText = `Kod: ${document.getElementById('kodProgram')?.value.trim() || '-'}`;
+    async function triggerPrintWithSetup() {
+      const pCode = document.getElementById('kodProgram')?.value.trim() || '-';
+      document.getElementById('printProgCodeDisplay').innerText = `Kod: ${pCode}`;
       document.getElementById('printProgNameDisplay').innerText = `Program: ${document.getElementById('namaProgramDisplay')?.innerText || '-'}`;
+
+      if (pCode && pCode !== '-') {
+        await ensureWaLoaded(pCode);
+      }
 
       const printNotice = document.getElementById('printAuditNotice');
       if (auditErrors.length > 0) {
@@ -1179,7 +1294,9 @@
       }
       dbNoss = d.noss;
       dbJajar = d.jajar || {};
-      dbWaData = d.waData || {};
+      dbWaData = {};
+      waLoadedScope.clear();
+      if (d.waData && Object.keys(d.waData).length > 0) mergeWaDataMap(d.waData);
       populateProgramDatalist();
       if (!document.getElementById('kodProgram').value && dbNoss[0]?.code) {
         document.getElementById('kodProgram').value = dbNoss[0].code;
@@ -1288,6 +1405,14 @@
       calculateAll();
       renderTab3All();
       renderJsuTab();
+
+      if (c && !hasWaLoadedForProgram(c)) {
+        ensureWaLoaded(c).then(() => {
+          if ((document.getElementById('kodProgram')?.value.trim() || '') === c) {
+            refreshViewsAfterWaLoad(c);
+          }
+        });
+      }
     }
 
     function onToggleKendiriChange() {
@@ -1319,7 +1444,7 @@
       calculateAll();
     }
 
-    function switchMainTab(id) {
+    async function switchMainTab(id) {
       document.querySelectorAll('.tab-content-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab-nav-btn').forEach(b => b.classList.remove('active'));
       const targetPanel = document.getElementById(id);
@@ -1328,6 +1453,11 @@
       const tabNumber = id.replace('tab', '').replace('Content', '');
       const activeBtn = document.getElementById('btnTab' + tabNumber);
       if (activeBtn) activeBtn.classList.add('active');
+
+      const pCode = document.getElementById('kodProgram')?.value.trim() || "";
+      if ((id === 'tab3Content' || id === 'tab4Content') && pCode && !hasWaLoadedForProgram(pCode)) {
+        await ensureWaLoaded(pCode);
+      }
 
       if (id === 'tab3Content') renderTab3All();
       if (id === 'tab4Content') renderJsuTab();
@@ -1426,7 +1556,7 @@
       });
     }
 
-    function toggleWaAccordion(cCode) {
+    async function toggleWaAccordion(cCode) {
       const r = document.getElementById(`wa-row-${cCode}`), b = document.getElementById(`btn-toggle-${cCode}`);
       if (!r) return;
       const isOpen = r.classList.contains('active');
@@ -1446,6 +1576,11 @@
         openWaAccordions.add(cCode);
         r.classList.add('active');
         if (b) b.querySelector('span').innerText = '▲';
+        const pCode = document.getElementById('kodProgram')?.value.trim() || "";
+        if (!hasWaLoadedForProgram(pCode)) {
+          await ensureWaLoaded(pCode);
+          refreshViewsAfterWaLoad(pCode);
+        }
       } else {
         openWaAccordions.delete(cCode);
         r.classList.remove('active');
