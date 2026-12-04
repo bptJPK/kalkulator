@@ -1,4 +1,4 @@
-// Netlify Serverless Function untuk mengambil dataset master secara selamat
+// Netlify Serverless Function untuk mengambil dataset secara selamat
 // melalui pemboleh ubah persekitaran GAS_API_URL di Netlify.
 
 exports.handler = async function(event, context) {
@@ -10,11 +10,9 @@ exports.handler = async function(event, context) {
       cleanOrigin = new URL(rawOrigin).origin;
     }
   } catch (err) {
-    // Abaikan ralat penghuraian URL dan biarkan cleanOrigin kosong untuk disekat
     cleanOrigin = "";
   }
 
-  // Senarai domain yang dibenarkan mengakses endpoint dataset ini
   const allowedOrigins = [
     "https://tauliahjpk.fyi",
     "https://www.tauliahjpk.fyi",
@@ -30,7 +28,6 @@ exports.handler = async function(event, context) {
     "Access-Control-Allow-Methods": "GET, OPTIONS"
   };
 
-  // Balas 204 untuk permintaan pra-semak CORS (OPTIONS) dari pelayar
   if (event.httpMethod === "OPTIONS") {
     return {
       statusCode: 204,
@@ -39,7 +36,6 @@ exports.handler = async function(event, context) {
     };
   }
 
-  // Tolak permintaan dari origin yang tidak berada dalam senarai dibenarkan
   if (!allowedOrigins.includes(cleanOrigin)) {
     return {
       statusCode: 403,
@@ -60,7 +56,7 @@ exports.handler = async function(event, context) {
   try {
     const targetUrl = new URL(GAS_URL);
     const qs = event.queryStringParameters || {};
-    ["type", "pCode", "cCode"].forEach((key) => {
+    ["type", "pCode", "cCode", "scope"].forEach((key) => {
       if (qs[key] !== undefined && String(qs[key]).trim() !== "") {
         targetUrl.searchParams.set(key, String(qs[key]).trim());
       }
@@ -87,7 +83,6 @@ exports.handler = async function(event, context) {
       };
     }
 
-    // Cache 1 jam (3600 saat) selaras dengan cache tempatan di index.html bagi mengurangkan panggilan fungsi Netlify
     return {
       statusCode: 200,
       headers: {
