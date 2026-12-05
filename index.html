@@ -1175,7 +1175,7 @@
 
     async function fetchDatasetFromFunctionEndpoint() {
       if (isLocalFileProtocol()) return null;
-      const endpoint = 'https://kalkulator-tauliahjpk.netlify.app/.netlify/functions/dataset';
+      const endpoint = 'https://kalkulator-tauliahjpk.netlify.app/.netlify/functions/dataset?scope=program';
       try {
         const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const timer = controller ? setTimeout(() => controller.abort(), DATASET_FETCH_TIMEOUT_MS) : null;
